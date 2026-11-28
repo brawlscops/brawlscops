@@ -865,7 +865,7 @@ header {
 }
 .anl-res-input::placeholder { color: var(--text-muted); font-weight: 400; font-size: 11px; }
 
-.anl-sim-result-animated{animation:simReveal .4s ease-out both}@keyframes simReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}.sim-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.sim-stat-card{background:var(--surface2);border:1px solid var(--border2);border-radius:9px;padding:10px}.sim-stat-label{font:700 10px Inter,sans-serif;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}.sim-stat-value{font:900 19px Orbitron,monospace;color:var(--accent3);margin-top:5px}.sim-stat-delta{font:700 11px Inter,sans-serif;color:#4ade80;margin-top:3px}.sim-level-track{height:8px;border-radius:99px;overflow:hidden;background:var(--surface3);margin:10px 0 14px}.sim-level-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent3),var(--accent));transition:width .22s ease}.anl-sim-btn:disabled{opacity:.65;cursor:progress}
+.anl-sim-result-animated{animation:simReveal .4s ease-out both}@media(prefers-reduced-motion:reduce){.anl-sim-result-animated,.resource-panel--priority{animation:none!important}.sim-level-fill{transition:none!important}}@keyframes simReveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}.sim-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.sim-stat-card{background:var(--surface2);border:1px solid var(--border2);border-radius:9px;padding:10px}.sim-stat-label{font:700 10px Inter,sans-serif;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}.sim-stat-value{font:900 19px Orbitron,monospace;color:var(--accent3);margin-top:5px}.sim-stat-delta{font:700 11px Inter,sans-serif;color:#4ade80;margin-top:3px}.sim-level-track{height:8px;border-radius:99px;overflow:hidden;background:var(--surface3);margin:10px 0 14px}.sim-level-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent3),var(--accent));transition:width .22s ease}.anl-sim-btn:disabled{opacity:.65;cursor:progress}
 .anl-sim-btn {
   width: 100%;
   padding: 11px;
@@ -2506,6 +2506,7 @@ async function openAnalyser(brawler) {
   document.getElementById('anlOverlay').classList.add('open');
   document.body.style.overflow = 'hidden';
   renderUnlockSelector(brawler);
+  translateDynamicUi();
   runAnlSimulation();
 }
 
@@ -2532,9 +2533,8 @@ async function runAnlSimulation(){
  (extras.length?'<div class="anl-budget-row"><span>'+t('equipment')+'</span><span>'+extras.map(e=>esc(e.label)+' +'+e.coins.toLocaleString()+' 🪙').join(' · ')+'</span></div>':'')+'</div>'+
  '<div class="anl-sim-verdict '+(to===from?'bad':to===11?'max':'good')+'">'+esc(verdict)+'</div>';
  out.style.display='block';out.classList.remove('anl-sim-result-animated');void out.offsetWidth;out.classList.add('anl-sim-result-animated');
- const fill=document.getElementById('simLevelFill'),lvl=document.getElementById('simAnimatedLevel');
- for(let n=from;n<=to;n++){if(lvl)lvl.textContent=n;if(fill)fill.style.width=((n-from)/Math.max(1,to-from))*100+'%';if(n>from)await wait(230);}
- const hp=document.getElementById('simHpValue'),dmg=document.getElementById('simDamageValue');if(hp)hp.textContent=after+'%';if(dmg)dmg.textContent=after+'%';
+ const fill=document.getElementById('simLevelFill'),lvl=document.getElementById('simAnimatedLevel'),hp=document.getElementById('simHpValue'),dmg=document.getElementById('simDamageValue');
+ for(let n=from;n<=to;n++){if(lvl)lvl.textContent=n;const stat=Math.round(mult(n)*100)+'%';if(hp)hp.textContent=stat;if(dmg)dmg.textContent=stat;if(fill)fill.style.width=((n-from)/Math.max(1,to-from))*100+'%';if(n>from)await wait(230);}
  if(btn){btn.disabled=false;btn.textContent=old||t('simulate');}
 }
 function closeAnl(e) {
@@ -2900,7 +2900,7 @@ document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems',
           <input type="number" class="anl-res-input" id="anlPP" placeholder="Power Points" min="0">
         </div>
       </div>
-      <button class="anl-sim-btn" id="anlSimButton" onclick="runAnlSimulation()">⚡ SIMULATE MAX UPGRADE</button>
+      <button class="anl-sim-btn" id="anlSimButton" data-i18n="simulate" onclick="runAnlSimulation()">⚡ SIMULATE MAX UPGRADE</button>
 
       <!-- Simulation Result -->
       <div id="anlSimResult" style="display:none;margin-top:12px"></div>
