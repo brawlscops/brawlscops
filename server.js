@@ -257,9 +257,10 @@ function metaPublicInfo() {
     building: metaCache.building
   };
 }
-/* ───────────── Recommandations (la méta pilote la priorité) ───────────── * score /10 = méta + performance personnelle + budget disponible + progression + équipement + usage.
- *             (+0.8 si nouveau brawler)
- * -> un brawler S de niveau 9 passe avant un brawler D de niveau 3.
+/* ───────────── Recommandations personnalisées ─────────────
+ * Le score combine méta, performances récentes, budget, progression,
+ * équipement et activité du joueur.
+ * Un nouveau brawler reçoit un bonus limité pour être pris en compte.
  */
 const LEVEL_COINS = { 1: 20, 2: 35, 3: 75, 4: 140, 5: 290, 6: 480, 7: 800, 8: 1250, 9: 1875, 10: 2800 };
 const LEVEL_PP = { 1: 20, 2: 30, 3: 50, 4: 80, 5: 130, 6: 210, 7: 340, 8: 550, 9: 890, 10: 1440 };
@@ -339,7 +340,10 @@ function buildRecommendations(player, catalog, meta, personalStats, resources = 
 
 
 /* ───────────── Statistiques personnelles (battlelog officiel) ───────────── */
+const personalStatsCache = new Map();
 async function buildPersonalStats(tag) {
+  const cached = personalStatsCache.get(tag);
+  if (cached && Date.now() - cached.at < PROFILE_TTL) return cached.data;
   try {
     const r = await bsGet('/players/' + encodeURIComponent(tag) + '/battlelog');
     if (!r.ok || !Array.isArray(r.json?.items)) return null;
@@ -367,13 +371,16 @@ async function buildPersonalStats(tag) {
     const finish = bucket => Object.fromEntries(Object.entries(bucket).map(([k,v]) => [k, {
       games: v.games, wins: v.wins, winRate: Math.round(v.wins / Math.max(1, v.games) * 1000) / 10
     }]));
-    return {
+    const data = {
       ...total,
       winRate: total.games ? Math.round(total.wins / total.games * 1000) / 10 : null,
       byBrawler: finish(byBrawler),
       byMode: finish(byMode),
       updatedAt: new Date().toISOString()
     };
+    if (personalStatsCache.size > 200) personalStatsCache.clear();
+    personalStatsCache.set(tag, { at: Date.now(), data });
+    return data;
   } catch (e) {
     console.warn('[battlelog] indisponible :', e.message);
     return null;
