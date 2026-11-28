@@ -1,4 +1,5 @@
 name: Sync local Brawl Stars image library
+# Asset sync retries run from the latest branch commit to avoid concurrent ref updates.
 
 on:
   workflow_dispatch:
@@ -28,7 +29,7 @@ jobs:
           fetch-depth: 1
 
       - name: Install sync dependencies
-        run: sudo apt-get update && sudo apt-get install -y rsync file
+        run: sudo apt-get update && sudo apt-get install -y rsync file python3-pil
 
       - name: Download and organize image library
         run: bash scripts/sync-brawl-assets.sh
@@ -40,6 +41,7 @@ jobs:
           if git status --short | grep -q .; then
             git add images
             git commit -m "chore(assets): sync local Brawl Stars image library"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
             git push origin HEAD:${GITHUB_REF_NAME}
           else
             echo "Image library is already up to date."
