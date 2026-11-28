@@ -277,8 +277,9 @@ function milestone(p) {
 
 function buildRecommendations(player, catalog, meta, personalStats, resources = {}) {
   const owned = new Map((player.brawlers || []).map(b => [b.id, b]));
-  const newIds = new Set(Object.keys(catalog).map(Number).sort((a, b) => b - a).slice(0, NEW_COUNT));  const ownedRecos = [], unownedRecos = [];  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const r1 = v => Math.round(clamp(v, 0, 10) * 10) / 10;
+  const newIds = new Set(Object.keys(catalog).map(Number).sort((a, b) => b - a).slice(0, NEW_COUNT));
+  const ownedRecos = [], unownedRecos = [];
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));  const r1 = v => Math.round(clamp(v, 0, 10) * 10) / 10;
 
   for (const c of Object.values(catalog)) {
     const tier = meta.tierById[c.id] || 'B';
