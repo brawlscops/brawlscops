@@ -297,10 +297,7 @@ header {
   background: var(--surface2); border-radius: 10px; padding: 14px;
   border: 1px solid var(--border2);
 }
-.tuto-card-title {
-  font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
-  color: var(--accent3); letter-spacing: 1px; margin-bottom: 8px;
-  display: flex; align-items: center; gap: 6px;
+.tuto-card-title {  font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;  color: var(--accent3); letter-spacing: 1px; margin-bottom: 8px;  display: flex; align-items: center; gap: 6px;
 }
 .tuto-card p { font-size: 12px; color: var(--text-muted); font-family: 'Inter', sans-serif; line-height: 1.55; }
 .tuto-legend { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
@@ -597,12 +594,9 @@ header {
 
 /* HC badges */
 .hc-badge {
-  position: absolute; top: 7px; left: 7px;
-  background: linear-gradient(135deg, #a78bfa, #7c3aed);
-  color: #fff; font-size: 8px; font-weight: 800;
-  font-family: 'Orbitron', monospace; padding: 2px 5px; border-radius: 4px;
-  letter-spacing: 0.5px; box-shadow: 0 0 8px rgba(167,139,250,0.5); z-index: 2;
-}
+  position: absolute; top: 7px; left: 7px;  background: linear-gradient(135deg, #a78bfa, #7c3aed);
+  color: #fff; font-size: 8px; font-weight: 800;  font-family: 'Orbitron', monospace; padding: 2px 5px; border-radius: 4px;
+  letter-spacing: 0.5px; box-shadow: 0 0 8px rgba(167,139,250,0.5); z-index: 2;}
 .hc-unlock-badge {
   position: absolute; top: 7px; left: 7px;
   background: rgba(41,212,255,0.15); border: 1px solid rgba(41,212,255,0.4);
@@ -897,14 +891,11 @@ header {
   font-family: 'Inter', sans-serif;
   font-size: 13px;
   line-height: 1.75;
-  color: var(--text2);
-  white-space: pre-wrap;
+  color: var(--text2);  white-space: pre-wrap;
   min-height: 60px;
 }
-
 .anl-res-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: grid;  grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-bottom: 12px;
 }
@@ -1197,16 +1188,13 @@ footer {
 }
 
 .sim-res-label {
-  font-size: 11px;
-  color: var(--text-muted);
+  font-size: 11px;  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 1px;
-  font-family: 'Inter', sans-serif;
-  flex-shrink: 0;
+  font-family: 'Inter', sans-serif;  flex-shrink: 0;
 }
 
-.sim-res-input {
-  flex: 1;
+.sim-res-input {  flex: 1;
   background: transparent;
   border: none;
   color: var(--accent);
@@ -1497,18 +1485,15 @@ footer {
 /* ── HC ICON BADGES ── */
 .hc-status {
   display: inline-flex;
-  align-items: center;
-  gap: 3px;
+  align-items: center;  gap: 3px;
   font-size: 9px;
   font-family: 'Orbitron', monospace;
   font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: 2px 6px;  border-radius: 4px;
   margin-top: 3px;
 }
 .hc-status.unlocked { background: rgba(167,139,250,0.2); color: #a78bfa; border: 1px solid rgba(167,139,250,0.4); }
 .hc-status.available { background: rgba(255,201,0,0.15); color: #ffc900; border: 1px solid rgba(255,201,0,0.3); }
-
 /* ── CALC BTN FIX (no overflow) ── */
 .resource-calc-btn {
   width: 100%;
@@ -1524,7 +1509,48 @@ footer {
   border-color: rgba(255,107,53,0.4);
   background: linear-gradient(135deg, var(--surface), rgba(255,107,53,0.06));
 }
-.brawler-card.low-trophy .brawler-card-name { color: var(--accent2); }</style>
+.brawler-card.low-trophy .brawler-card-name { color: var(--accent2); }
+/* ── BRAWLSCOPS UX / ACCESSIBILITY POLISH ── */
+:focus-visible { outline: 2px solid var(--accent3); outline-offset: 3px; }
+button, input { -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: wait; }
+.status-msg { line-height: 1.5; overflow-wrap: anywhere; }
+.tag-input { min-width: 0; }
+.priority-item, .brawler-card, .meta-brawler-chip { min-width: 0; }
+@media (max-width: 760px) {
+  .container { padding-left: 14px; padding-right: 14px; }
+  .header-inner { gap: 10px; }
+  .logo-icon { width: 40px; height: 40px; }
+  .logo-name { font-size: 16px; }
+  .search-zone { padding-top: 36px; }
+  .priority-item { align-items: flex-start; }
+  .priority-info { min-width: 0; overflow-wrap: anywhere; }
+  .priority-details { flex-wrap: wrap; }
+  .resource-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .anl-modal, .sim-modal { width: min(100%, 620px); max-height: calc(100dvh - 24px); overflow-y: auto; }
+}
+@media (max-width: 420px) {
+  .header-right { gap: 3px; }
+  .lang-btn { padding: 5px 7px; }
+  .config-btn { padding: 5px 8px; }
+  .search-headline { font-size: clamp(24px, 8vw, 34px); }
+  .search-bar { gap: 8px; }
+  .search-btn { width: 100%; }
+  .brawler-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .priority-item { gap: 7px; padding: 9px; }
+  .brawler-img-small { width: 42px; height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ── PERSONAL PERFORMANCE INSIGHTS ── */
+.personal-insights { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0 0 18px; }
+.insight-cell { min-width:0; padding:13px 15px; border:1px solid var(--border2); border-radius:12px; background:linear-gradient(145deg,var(--surface),var(--surface2)); }
+.insight-label { display:block; color:var(--text-muted); font:700 9px 'Inter',sans-serif; letter-spacing:1px; margin-bottom:7px; }
+.insight-cell strong { display:block; color:var(--accent); font:700 clamp(15px,2.4vw,22px) 'Orbitron',monospace; overflow-wrap:anywhere; }
+@media(max-width:520px) { .personal-insights { grid-template-columns:1fr 1fr; } .insight-cell:last-child { grid-column:1 / -1; } }
+</style>
 </head>
 <body>
 
@@ -1562,13 +1588,13 @@ footer {
     </div>
     <p class="search-sub" data-i18n="heroSub">Entre ton tag pour obtenir ton plan d&apos;upgrade personnalisé.</p>
     <div class="search-bar">
-      <input type="text" class="tag-input" id="tagInput" placeholder="#TON TAG" maxlength="12"
+      <input type="text" class="tag-input" id="tagInput" placeholder="#TON TAG" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Tag du joueur Brawl Stars"
              onkeydown="if(event.key==='Enter')fetchPlayer()" />
       <button class="search-btn" onclick="fetchPlayer()" id="searchBtn">
         <span data-i18n="analyze">ANALYSER</span>
       </button>
     </div>
-    <div class="status-msg" id="statusMsg"></div>
+    <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
     <div id="savedTagArea" style="text-align:center;display:none;margin-top:8px">
       <div style="font-size:10px;color:var(--text-muted);font-family:Orbitron,monospace;letter-spacing:1px;margin-bottom:6px">RECENT TAGS</div>
       <div id="savedTagsList" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div>
@@ -1734,6 +1760,12 @@ footer {
       </div>
     </div>
 
+    <section class="personal-insights" id="personalInsights" aria-label="Statistiques des derniers combats" style="display:none">
+      <div class="insight-cell"><span class="insight-label" data-i18n="recentBattles">COMBATS RÉCENTS</span><strong id="insightGames">—</strong></div>
+      <div class="insight-cell"><span class="insight-label" data-i18n="recentWinRate">TAUX DE VICTOIRE</span><strong id="insightWinRate">—</strong></div>
+      <div class="insight-cell"><span class="insight-label" data-i18n="bestMode">MODE LE PLUS FORT</span><strong id="insightBestMode">—</strong></div>
+    </section>
+
     <!-- Tabs -->
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab('priorities')" data-i18n="tabPriorities">🎯 PRIORITÉS</button>
@@ -1760,16 +1792,14 @@ footer {
         <span class="sort-label" data-i18n="sortBy">SORT BY</span>
         <button class="sort-btn active" onclick="sortBrawlers('trophies')" id="sortTrophies" data-i18n="sortTrophies">Trophies</button>
         <button class="sort-btn" onclick="sortBrawlers('tier')" id="sortClass" data-i18n="sortClass">Class</button>
-        <button class="sort-btn" onclick="sortBrawlers('rarity')" id="sortRarity" data-i18n="sortRarity">Rarity</button>
-        <button class="sort-btn" onclick="sortBrawlers('power')" id="sortPower" data-i18n="sortPower">Power</button>
+        <button class="sort-btn" onclick="sortBrawlers('rarity')" id="sortRarity" data-i18n="sortRarity">Rarity</button>        <button class="sort-btn" onclick="sortBrawlers('power')" id="sortPower" data-i18n="sortPower">Power</button>
         <button class="sort-btn" onclick="sortBrawlers('name')" id="sortName" data-i18n="sortName">Name</button>
       </div>
       <div class="brawler-grid" id="brawlerGrid"></div>
     </div>
 
     <!-- TAB META -->
-    <div class="tab-content" id="tab-meta">
-      <div class="section-header">
+    <div class="tab-content" id="tab-meta">      <div class="section-header">
         <span class="section-title" data-i18n="metaApril">MÉTA ACTUELLE</span>
       </div>
       <div id="metaGrid"></div>
@@ -1797,8 +1827,7 @@ footer {
   </div>
 </div>
 
-<!-- AI MODAL -->
-<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+<!-- AI MODAL --><div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
   <div class="modal">
     <div class="modal-header">
       <img class="modal-brawler-img" id="modalImg" src="" alt="">
@@ -1855,6 +1884,7 @@ const TRANSLATIONS = {
     brawlers: "Brawlers",
     level: "Niveau",
     victories: "Victoires 3v3",
+    recentBattles: "COMBATS RÉCENTS", recentWinRate: "TAUX DE VICTOIRE", bestMode: "MODE LE PLUS FORT",
     tabPriorities: "PRIORITÉS",
     tabBrawlers: "BRAWLERS",
     tabMeta: "MÉTA",
@@ -1896,6 +1926,7 @@ const TRANSLATIONS = {
     brawlers: "Brawlers",
     level: "Level",
     victories: "3v3 Wins",
+    recentBattles: "RECENT BATTLES", recentWinRate: "WIN RATE", bestMode: "BEST MODE",
     tabPriorities: "PRIORITIES",
     tabBrawlers: "BRAWLERS",
     tabMeta: "META",
@@ -1933,6 +1964,7 @@ const TRANSLATIONS = {
     heroSub: "Ingresa tu tag para obtener tu plan de mejoras.",
     analyze: "ANALIZAR", loading: "ANALIZANDO...",
     trophies: "Trofeos", brawlers: "Brawlers", level: "Nivel", victories: "Victorias 3v3",
+    recentBattles: "PARTIDAS RECIENTES", recentWinRate: "TASA DE VICTORIA", bestMode: "MEJOR MODO",
     tabPriorities: "PRIORIDADES", tabBrawlers: "BRAWLERS", tabMeta: "META",
     upgradeOrder: "ORDEN DE MEJORA", yourBrawlers: "TUS BRAWLERS", metaApril: "META ACTUAL",
     aiAnalysis: "ANÁLISIS GROQ AI", aiLoading: "Analizando...",
@@ -1967,6 +1999,7 @@ let CATALOG = {};
 let CATALOG_BY_NAME = {};
 let RECOS = [];
 let META_INFO = null;
+let PERSONAL_STATS = null;
 let BRAWLER_ROLES = {};
 const norm = s => String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1984,6 +2017,7 @@ function applyMeta(p){
   TIER_BY_ID = p.tierById || {};
   RECOS = p.recommendations || [];
   META_INFO = p.meta || null;
+  PERSONAL_STATS = p.personalStats || null;
   try{ localStorage.setItem('offline_payload', JSON.stringify(Object.assign({}, p, {player:undefined}))); }catch(e){}
 }
 
@@ -2049,13 +2083,15 @@ function applyTranslations() {
 }
 
 function setLang(lang) {
+  if(!['fr','en','es'].includes(lang)) lang = 'fr';
   currentLang = lang;
+  document.documentElement.lang = lang;
+  try { localStorage.setItem('brawlscops_lang', lang); } catch(e) {}
   ['fr','en','es'].forEach(l => {
     const btn = document.getElementById('langBtn'+l.charAt(0).toUpperCase()+l.slice(1));
     if(btn) btn.classList.toggle('active', l===lang);
   });
-  applyTranslations();
-  if(playerData) renderDashboard(playerData);
+  applyTranslations();  if(playerData) renderDashboard(playerData);
 }
 
 // Backend : même origine si la page est servie par le serveur (Render/localhost), sinon URL Render.
@@ -2066,7 +2102,6 @@ const API_BASE = (typeof window.BRAWLSCOPS_API==='string') ? window.BRAWLSCOPS_A
 const BRAWLIFY_PROXY = API_BASE + '/img?url=';
 const FALLBACK_IMG = API_BASE + '/img?url=' + encodeURIComponent('https://cdn.brawlify.com/brawlers/borders/16000000.png');
 function getBrawlerImg(id) { return BRAWLIFY_PROXY + encodeURIComponent(`https://cdn.brawlify.com/brawlers/borderless/${id}.png`); }
-
 function getPlayerIconWithFallback(imgEl, iconId) {
   const urls = [
     `${API_BASE}/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fprofile-icons%2Fregular%2F${iconId}.png`,
@@ -2098,7 +2133,6 @@ function getBrawlerTier(name,id) {
 }
 
 function getTierScore(tier) { return {S:500,A:400,B:300,C:200,D:100}[tier]||200; }
-
 // Rôle = classe Brawlify (Tank, Marksman, Controller…)
 function getBrawlerRole(name,id) {
   const c = lookupBrawler(name,id);
@@ -2133,9 +2167,8 @@ function getPowerBarClass(b, hasHC) {
 }
 
 function hasHypercharge(b) {
-  return b.hypercharge===true || (Array.isArray(b.hyperCharges)&&b.hyperCharges.length>0) ||
-    (b.gears&&b.gears.some(g=>g.name&&g.name.toLowerCase().includes('hyper'))) ||
-    (b.mastery&&b.mastery>=10000);
+  // Ne pas déduire une Hypercharge à partir de la maîtrise ou d'un équipement sans preuve API.
+  return b.hypercharge===true || (Array.isArray(b.hyperCharges) && b.hyperCharges.length>0);
 }
 
 
@@ -2153,7 +2186,10 @@ async function fetchPlayer() {
   let data = null;
 
   try {
-    const res = await fetch(`${API_BASE}/api/meta-recommendations/${enc}`);
+    const resources = getResources();
+    const hasBudgetInput = document.getElementById('resCoins').value.trim() !== '' || document.getElementById('resPP').value.trim() !== '';
+    const budgetQuery = hasBudgetInput ? `?coins=${encodeURIComponent(resources.coins)}&pp=${encodeURIComponent(resources.pp)}` : '';
+    const res = await fetch(`${API_BASE}/api/meta-recommendations/${enc}${budgetQuery}`);
     if(res.status===404) {
       showLoader(false);
       document.getElementById('searchBtn').disabled=false;
@@ -2171,10 +2207,8 @@ async function fetchPlayer() {
     applyMeta(payload);
     data = payload.player;
   } catch(e) {
-    showLoader(false);
-    document.getElementById('searchBtn').disabled=false;
-    showStatus(`❌ FETCH ERROR: ${e.message}`, 'error');
-    return;
+    // Une panne réseau ne doit pas empêcher la consultation du dernier profil sauvegardé.
+    data = null;
   }
 
   showLoader(false);
@@ -2250,6 +2284,15 @@ function renderDashboard(data) {
   document.getElementById('statBrawlers').textContent = data.brawlers?.length||0;
   document.getElementById('statLevel').textContent = data.expLevel||'?';
   document.getElementById('statVictories').textContent = (data['3vs3Victories']||0).toLocaleString();
+  const insights = document.getElementById('personalInsights');
+  const personal = PERSONAL_STATS;
+  if (insights && personal && personal.games > 0) {
+    document.getElementById('insightGames').textContent = personal.games;
+    document.getElementById('insightWinRate').textContent = personal.winRate == null ? '—' : personal.winRate + '%';
+    const best = Object.entries(personal.byMode || {}).filter(([,v]) => v.games >= 2).sort((a,b) => b[1].winRate - a[1].winRate)[0];
+    document.getElementById('insightBestMode').textContent = best ? best[0].replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()) : '—';
+    insights.style.display = 'grid';
+  } else if (insights) insights.style.display = 'none';
   renderPriorities(data.brawlers);
   renderBrawlers(data.brawlers);
   renderMeta(data.brawlers);
@@ -2350,8 +2393,7 @@ let currentSort = 'trophies';
 
 function sortBrawlers(by) {
   currentSort = by;
-  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
-  const ids = {trophies:'sortTrophies',tier:'sortClass',rarity:'sortRarity',power:'sortPower',name:'sortName'};
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));  const ids = {trophies:'sortTrophies',tier:'sortClass',rarity:'sortRarity',power:'sortPower',name:'sortName'};
   const el = document.getElementById(ids[by]);
   if(el) el.classList.add('active');
   if(playerData?.brawlers) renderBrawlers(playerData.brawlers);
@@ -2370,8 +2412,7 @@ function renderBrawlers(brawlers) {
   let sorted = [...brawlers];
   if(currentSort==='trophies') sorted.sort((a,b)=>b.trophies-a.trophies);
   else if(currentSort==='tier') sorted.sort((a,b)=>(TIER_ORDER[getBrawlerTier(a.name,a.id)]??5)-(TIER_ORDER[getBrawlerTier(b.name,b.id)]??5));
-  else if(currentSort==='rarity') sorted.sort((a,b)=>(RARITY_ORDER[getBrawlerRarity(a.name,a.id)]??6)-(RARITY_ORDER[getBrawlerRarity(b.name,b.id)]??6));
-  else if(currentSort==='power') sorted.sort((a,b)=>b.power-a.power);
+  else if(currentSort==='rarity') sorted.sort((a,b)=>(RARITY_ORDER[getBrawlerRarity(a.name,a.id)]??6)-(RARITY_ORDER[getBrawlerRarity(b.name,b.id)]??6));  else if(currentSort==='power') sorted.sort((a,b)=>b.power-a.power);
   else if(currentSort==='name') sorted.sort((a,b)=>a.name.localeCompare(b.name));
 
   document.getElementById('brawlerCount').textContent = `${sorted.length} brawlers`;
@@ -2397,8 +2438,7 @@ function renderBrawlers(brawlers) {
     return `<div class="brawler-card tier-${tier} rarity-${rarity}${hc?' has-hc':''}${isLowTrophy?' low-trophy':''}" onclick="openModal(decodeB('${bData}'))">
       ${isLowTrophy?`<span class="low-trophy-badge">${lowTLabel}</span>`:''}
       <span class="tier-badge tier-${tier}" style="position:absolute;top:7px;right:7px;font-size:9px;padding:1px 5px">${tier}</span>
-      <img class="brawler-card-img" crossorigin="anonymous" src="${getBrawlerImg(b.id)}" alt="${b.name}"
-           onerror="this.src=FALLBACK_IMG">
+      <img class="brawler-card-img" crossorigin="anonymous" src="${getBrawlerImg(b.id)}" alt="${b.name}"           onerror="this.src=FALLBACK_IMG">
       <div class="brawler-card-name">${b.name}</div>
       <div style="text-align:center;margin-bottom:3px"><span class="rarity-badge rarity-${rarity}">${getRarityLabel(rarity)}</span></div>
       <div class="power-bar"><div class="power-fill ${getPowerBarClass(b,hc)}" style="width:${pct}%"></div></div>
@@ -2526,10 +2566,26 @@ function updateResourceSummary() {
   }
 }
 
+let resourceRefreshTimer = null;
 function saveResources(){
   localStorage.setItem('user_resources', JSON.stringify(getResources()));
   updateResourceSummary();
-  if(playerData) renderPriorities(playerData.brawlers);
+  if(playerData) {
+    renderPriorities(playerData.brawlers);
+    clearTimeout(resourceRefreshTimer);
+    resourceRefreshTimer = setTimeout(async () => {
+      const resources = getResources();
+      const hasBudgetInput = document.getElementById('resCoins').value.trim() !== '' || document.getElementById('resPP').value.trim() !== '';
+      const query = hasBudgetInput ? `?coins=${encodeURIComponent(resources.coins)}&pp=${encodeURIComponent(resources.pp)}` : '';
+      try {
+        const response = await fetch(`${API_BASE}/api/meta-recommendations/${encodeURIComponent(playerData.tag)}${query}`);
+        if (!response.ok) return;
+        const payload = await response.json();
+        applyMeta(payload);
+        renderPriorities(playerData.brawlers);
+      } catch (_) { /* conserve le classement actuel si le rafraîchissement échoue */ }
+    }, 650);
+  }
 }
 
 function loadResources(){
@@ -2652,7 +2708,6 @@ Sois concis et expert.`;
   } catch(e) {
     document.getElementById('anlAiText').textContent = `⚠️ IA indisponible. Tier ${tier} · PWR ${brawler.power}/11`;
   }
-
   // Auto-run simulation
   runAnlSimulation();
 }
@@ -2672,7 +2727,6 @@ function runAnlSimulation() {
   saveResources();
 
   const simDiv = document.getElementById('anlSimResult');
-
   if (brawler.power >= 11) {
     simDiv.innerHTML = `<div class="anl-sim-verdict max">⚡ Ce brawler est déjà au niveau maximum ! Active son Hypercharge pour dominer.</div>`;
     simDiv.style.display = 'block';
@@ -2697,8 +2751,7 @@ function runAnlSimulation() {
   const levelsGained = targetLevel - brawler.power;
   const tier = getBrawlerTier(brawler.name,brawler.id);
 
-  // Unlocks
-  const unlocks = [];
+  // Unlocks  const unlocks = [];
   if (brawler.power < 7 && targetLevel >= 7) unlocks.push('🔧 Gadgets débloqués !');
   if (brawler.power < 9 && targetLevel >= 9) unlocks.push('⭐ Star Powers débloqués !');
   if (targetLevel === 11) unlocks.push('⚡ Niveau MAX — Hypercharge possible !');
@@ -2954,8 +3007,7 @@ function runSimulation() {
   } else if (targetLevel === 11) {
     verdictEl.className = 'sim-verdict max';
     verdictEl.textContent = `⚡ PARFAIT ! Tu peux maxer ${brawler.name} complètement (+${levelsGained} niveaux) ! Il te restera ${remainCoins.toLocaleString()} pièces et ${remainPP.toLocaleString()} PP pour d'autres upgrades.`;
-  } else if (levelsGained >= 3 && (tier === 'S' || tier === 'A')) {
-    verdictEl.className = 'sim-verdict good';
+  } else if (levelsGained >= 3 && (tier === 'S' || tier === 'A')) {    verdictEl.className = 'sim-verdict good';
     verdictEl.textContent = `✅ Excellent investissement ! +${levelsGained} niveaux sur un brawler Tier ${tier}. ${targetLevel >= 9 ? 'Les Star Powers seront débloqués !' : ''} Priorité haute recommandée.`;
   } else if (levelsGained >= 1) {
     verdictEl.className = 'sim-verdict warn';
@@ -2972,8 +3024,7 @@ function getTagHistory() {
   try { return JSON.parse(localStorage.getItem('tag_history')||'[]'); } catch(e){ return []; }
 }
 
-function saveTagToHistory(tag) {
-  let hist = getTagHistory();
+function saveTagToHistory(tag) {  let hist = getTagHistory();
   hist = hist.filter(t => t.toUpperCase() !== tag.toUpperCase()); // remove duplicate
   hist.unshift(tag); // add to front
   hist = hist.slice(0, 3); // keep max 3
@@ -2997,8 +3048,7 @@ function renderTagChips() {
 
 function loadTag(tag) {
   document.getElementById('tagInput').value = tag;
-  fetchPlayer();
-}
+  fetchPlayer();}
 
 // ══════════════════════════════════════
 //  UNLOCK SELECTOR IN ANALYSER
@@ -3049,7 +3099,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 
 // INIT — anglais par défaut
-setLang('en');
+setLang(localStorage.getItem('brawlscops_lang') || currentLang);
 renderTagChips();
 
 // backward compat: migrate old saved_tag to history
@@ -3203,35 +3253,3 @@ document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems',
 
         <!-- Unlocks -->
         <div class="sim-unlocks" id="simUnlocks"></div>
-
-        <!-- Budget -->
-        <div class="sim-budget">
-          <div class="sim-budget-title">BILAN DES RESSOURCES</div>
-          <div class="sim-budget-row">
-            <span class="sim-budget-label">💰 Coût total (pièces)</span>
-            <span class="sim-budget-cost" id="simCostCoins">—</span>
-          </div>
-          <div class="sim-budget-row">
-            <span class="sim-budget-label"><img src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FPowerPoints.png" onerror="this.outerHTML='🔵'" style="width:14px;height:14px;vertical-align:middle;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="pp"> Coût total (PP)</span>
-            <span class="sim-budget-cost" id="simCostPP">—</span>
-          </div>
-          <div class="sim-budget-row" style="border-top:1px solid var(--border2);padding-top:8px;margin-top:4px;">
-            <span class="sim-budget-label">💰 Reste (pièces)</span>
-            <span class="sim-budget-remain" id="simRemainCoins">—</span>
-          </div>
-          <div class="sim-budget-row">
-            <span class="sim-budget-label"><img src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FPowerPoints.png" onerror="this.outerHTML='🔵'" style="width:14px;height:14px;vertical-align:middle;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="pp"> Reste (PP)</span>
-            <span class="sim-budget-remain" id="simRemainPP">—</span>
-          </div>
-          <div id="simExtrasNote" style="display:none;margin-top:8px;padding:8px 10px;background:rgba(41,212,255,0.07);border:1px solid rgba(41,212,255,0.2);border-radius:7px;font-size:11px;color:var(--accent3);font-family:'Inter',sans-serif;line-height:1.5"></div>
-        </div>
-
-        <!-- Verdict -->
-        <div class="sim-verdict" id="simVerdict"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-</body>
-</html>

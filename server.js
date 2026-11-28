@@ -130,7 +130,7 @@ function catalogFromPlayer(player) {
 const TIER_VALUE = { S: 0.9, A: 0.7, B: 0.5, C: 0.3, D: 0.1 };
 const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const readJson = (file, fb) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, file), 'utf8')); } catch (_) { return fb; } };
-const SNAPSHOT = readJson('meta-snapshot.json', null);
+const SNAPSHOT = readJson('Meta snapshot', null);
 let metaCache = { at: 0, data: null, building: false };
 
 async function buildMeta() {
@@ -207,7 +207,6 @@ async function buildMeta() {
     setTimeout(buildMeta, 10 * 60 * 1000); // nouvel essai dans 10 min
   }
 }
-
 const tierFromScore = v => v >= 0.8 ? 'S' : v >= 0.6 ? 'A' : v >= 0.4 ? 'B' : v >= 0.2 ? 'C' : 'D';
 
 function computeMeta(catalog) {
@@ -218,8 +217,7 @@ function computeMeta(catalog) {
       for (const n of names) { const id = byName.get(norm(n)); if (id && TIER_VALUE[tier] != null) snap[id] = TIER_VALUE[tier]; }
     }
   }
-  const live = metaCache.data?.liveReady ? metaCache.data.live : {};
-  const forced = {};
+  const live = metaCache.data?.liveReady ? metaCache.data.live : {};  const forced = {};
   for (const [k, v] of Object.entries(readJson('meta-override.json', {}))) {
     const id = byName.get(norm(k)) || (catalog[k] ? Number(k) : null);
     if (id && TIER_VALUE[v] != null) forced[id] = v;
@@ -259,16 +257,16 @@ function metaPublicInfo() {
     building: metaCache.building
   };
 }
-
-/* ───────────── Recommandations (la méta pilote la priorité) ─────────────
- * score /10 = 10 × ( 0.55 × méta  +  0.15 × niveaux restants  +  0.10 × gadgets/SP manquants
- *                    + 0.12 × rentabilité (peu de pièces restantes)  +  0.08 × brawler réellement joué )
- *             (+0.8 si nouveau brawler)
- * -> un brawler S de niveau 9 passe avant un brawler D de niveau 3.
+/* ───────────── Recommandations personnalisées ─────────────
+ * Le score combine méta, performances récentes, budget, progression,
+ * équipement et activité du joueur.
+ * Un nouveau brawler reçoit un bonus limité pour être pris en compte.
  */
 const LEVEL_COINS = { 1: 20, 2: 35, 3: 75, 4: 140, 5: 290, 6: 480, 7: 800, 8: 1250, 9: 1875, 10: 2800 };
+const LEVEL_PP = { 1: 20, 2: 30, 3: 50, 4: 80, 5: 130, 6: 210, 7: 340, 8: 550, 9: 890, 10: 1440 };
 const MAX_COINS = 7765;
 const coinsToMax = p => { let c = 0; for (let l = p; l < 11; l++) c += LEVEL_COINS[l] || 0; return c; };
+const ppToMax = p => { let c = 0; for (let l = p; l < 11; l++) c += LEVEL_PP[l] || 0; return c; };
 const joinR = (...parts) => ({ fr: parts.map(p => p.fr).join(' · '), en: parts.map(p => p.en).join(' · '), es: parts.map(p => p.es).join(' · ') });
 
 function milestone(p) {
@@ -277,7 +275,7 @@ function milestone(p) {
   return mk(`Plus que ${11 - p} niv. pour maxer`, `${11 - p} level(s) left to max`, `Faltan ${11 - p} nivel(es) para el máximo`);
 }
 
-function buildRecommendations(player, catalog, meta) {
+function buildRecommendations(player, catalog, meta, personalStats, resources = {}) {
   const owned = new Map((player.brawlers || []).map(b => [b.id, b]));
   const newIds = new Set(Object.keys(catalog).map(Number).sort((a, b) => b - a).slice(0, NEW_COUNT));
   const ownedRecos = [], unownedRecos = [];
@@ -301,12 +299,23 @@ function buildRecommendations(player, catalog, meta) {
     if (b) {
       const sp = b.starPowers?.length || 0, gad = b.gadgets?.length || 0;
       const play = Math.min((b.trophies || 0) / 1000, 1);
+      const personal = personalStats?.byBrawler?.[c.id];
+      const personalSignal = personal && personal.games >= 3 ? clamp((personal.winRate - 50) / 30, -1, 1) : 0;
+      const personalText = personal ? mk(`Perf. perso ${personal.winRate}% (${personal.games} parties)`, `Personal WR ${personal.winRate}% (${personal.games} matches)`, `Rend. personal ${personal.winRate}% (${personal.games} partidas)`) : null;
+      const hasBudget = resources.provided === true;
+      const coinNeed = coinsToMax(b.power), ppNeed = ppToMax(b.power);
+      const budgetFit = hasBudget ? clamp(Math.min(Number(resources.coins) / coinNeed, Number(resources.pp) / ppNeed), 0, 1) : 0.5;
+      const budgetText = hasBudget ? mk(
+        Number(resources.coins) >= coinNeed && Number(resources.pp) >= ppNeed ? 'Budget suffisant pour maxer' : 'Budget insuffisant pour maxer',
+        Number(resources.coins) >= coinNeed && Number(resources.pp) >= ppNeed ? 'Enough resources to max' : 'Not enough resources to max',
+        Number(resources.coins) >= coinNeed && Number(resources.pp) >= ppNeed ? 'Recursos suficientes para maximizar' : 'Recursos insuficientes para maximizar'
+      ) : null;
       if (b.power < 11) {
         const levelNeed = (11 - b.power) / 10;
         const build = ((2 - sp) + (2 - gad)) / 4;
         const roi = 1 - coinsToMax(b.power) / MAX_COINS;
-        const raw = 0.55 * metaPts + 0.15 * levelNeed + 0.10 * build + 0.12 * roi + 0.08 * play;
-        const parts = [newTxt, metaTxt, milestone(b.power), lowNote].filter(Boolean);
+        const raw = 0.40 * metaPts + 0.10 * (0.5 + 0.5 * personalSignal) + 0.10 * budgetFit + 0.15 * levelNeed + 0.10 * build + 0.08 * roi + 0.07 * play;
+        const parts = [newTxt, metaTxt, personalText, budgetText, milestone(b.power), lowNote].filter(Boolean);
         ownedRecos.push({ ...base, kind: 'level', owned: true, power: b.power, trophies: b.trophies || 0,
                           score: r1(raw * 10 + (isNew ? 0.8 : 0)), reason: joinR(...parts) });
       } else {
@@ -329,16 +338,67 @@ function buildRecommendations(player, catalog, meta) {
   return [...ownedRecos, ...unownedRecos.sort(bySc).slice(0, 5)].sort(bySc);
 }
 
+
+/* ───────────── Statistiques personnelles (battlelog officiel) ───────────── */
+const personalStatsCache = new Map();
+async function buildPersonalStats(tag) {
+  const cached = personalStatsCache.get(tag);
+  if (cached && Date.now() - cached.at < PROFILE_TTL) return cached.data;
+  try {
+    const r = await bsGet('/players/' + encodeURIComponent(tag) + '/battlelog');
+    if (!r.ok || !Array.isArray(r.json?.items)) return null;
+    const total = { games: 0, wins: 0, losses: 0, draws: 0 };
+    const byBrawler = {}, byMode = {};
+    for (const item of r.json.items) {
+      const battle = item?.battle;
+      if (!battle || !['victory', 'defeat', 'draw'].includes(battle.result)) continue;
+      const players = Array.isArray(battle.teams) ? battle.teams.flat()
+        : Array.isArray(battle.players) ? battle.players : [];
+      const me = players.find(p => String(p.tag || '').toUpperCase() === tag.toUpperCase());
+      if (!me?.brawler?.id) continue;
+      const win = battle.result === 'victory';
+      total.games++;
+      if (win) total.wins++;
+      else if (battle.result === 'draw') total.draws++;
+      else total.losses++;
+      const id = Number(me.brawler.id);
+      const b = byBrawler[id] || (byBrawler[id] = { games: 0, wins: 0 });
+      b.games++; if (win) b.wins++;
+      const mode = String(item.event?.mode || battle.mode || 'unknown');
+      const m = byMode[mode] || (byMode[mode] = { games: 0, wins: 0 });
+      m.games++; if (win) m.wins++;
+    }
+    const finish = bucket => Object.fromEntries(Object.entries(bucket).map(([k,v]) => [k, {
+      games: v.games, wins: v.wins, winRate: Math.round(v.wins / Math.max(1, v.games) * 1000) / 10
+    }]));
+    const data = {
+      ...total,
+      winRate: total.games ? Math.round(total.wins / total.games * 1000) / 10 : null,
+      byBrawler: finish(byBrawler),
+      byMode: finish(byMode),
+      updatedAt: new Date().toISOString()
+    };
+    if (personalStatsCache.size > 200) personalStatsCache.clear();
+    personalStatsCache.set(tag, { at: Date.now(), data });
+    return data;
+  } catch (e) {
+    console.warn('[battlelog] indisponible :', e.message);
+    return null;
+  }
+}
+
 /* ───────────── Payload principal ───────────── */
 const profileCache = new Map();
 
-async function buildPayload(tag) {
-  const hit = profileCache.get(tag);
+async function buildPayload(tag, resources = {}) {
+  const cacheKey = `${tag}|${Number(resources.coins) || 0}|${Number(resources.pp) || 0}|${resources.provided ? 1 : 0}`;
+  const hit = profileCache.get(cacheKey);
   if (hit && Date.now() - hit.at < PROFILE_TTL) return hit.payload;
 
-  const [pr, catalogMaybe] = await Promise.all([
+  const [pr, catalogMaybe, personalStats] = await Promise.all([
     bsGet('/players/' + encodeURIComponent(tag)),
-    getCatalog().catch(e => { console.error('[catalog]', e.message); return null; })
+    getCatalog().catch(e => { console.error('[catalog]', e.message); return null; }),
+    buildPersonalStats(tag)
   ]);
   if (!pr.ok || !pr.json) {
     const e = new Error(pr.status === 404 ? 'Player not found'
@@ -356,13 +416,14 @@ async function buildPayload(tag) {
   const { tierById, tiers, metaScore } = meta;
   const payload = {
     player,
-    recommendations: buildRecommendations(player, catalog, meta),
-    tiers, tierById, metaScore,
+    recommendations: buildRecommendations(player, catalog, meta, personalStats, resources),
+    personalStats,
+    tiers, tierById,
     catalog: Object.fromEntries(Object.values(catalog).map(c => [c.id, { name: c.name, rarity: c.rarity, className: c.className }])),
     meta: metaPublicInfo()
   };
   if (profileCache.size > 200) profileCache.clear();
-  profileCache.set(tag, { at: Date.now(), payload });
+  profileCache.set(cacheKey, { at: Date.now(), payload });
   return payload;
 }
 
@@ -423,4 +484,53 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  if (req
+  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+
+  const url = new URL(req.url, 'http://x');
+  const p = url.pathname.replace(/\/+$/, '') || '/';
+
+  try {
+    // IP publique (utile pour whitelister la clé Brawl Stars)
+    if (p === '/' && !url.searchParams.get('tag')) {
+      const r = await fetchJson('https://api.ipify.org?format=json');
+      return send(res, 200, r.json || { error: 'ip lookup failed' });
+    }
+
+    if (p === '/health') return send(res, 200, { ok: true, meta: metaPublicInfo() });
+
+    // Route principale : profil + méta + recommandations
+    const m = p.match(/^\/api\/meta-recommendations(?:\/(.+))?$/);
+    if (m) {
+      const tag = normalizeTag(m[1] ? decodeURIComponent(m[1]) : url.searchParams.get('tag'));
+      if (!tag) return send(res, 400, { error: 'Invalid or missing tag' });
+      const readResource = key => Math.max(0, Math.min(10000000, Number.parseInt(url.searchParams.get(key), 10) || 0));
+      const resources = { coins: readResource('coins'), pp: readResource('pp'), provided: url.searchParams.has('coins') && url.searchParams.has('pp') };
+      return send(res, 200, await buildPayload(tag, resources));
+    }
+
+    if (p === '/api/meta') {
+      const catalog = await getCatalog();
+      const { tierById, tiers, metaScore } = getTiers(catalog);
+      if (!metaCache.data && !metaCache.building) buildMeta();
+      return send(res, 200, { tiers, tierById, metaScore, meta: metaPublicInfo(),
+        catalog: Object.fromEntries(Object.values(catalog).map(c => [c.id, { name: c.name, rarity: c.rarity, className: c.className }])) });
+    }
+
+    // Legacy : profil brut
+    if (p === '/player' || p === '/') {
+      const tag = normalizeTag(url.searchParams.get('tag'));
+      if (!tag) return send(res, 400, { error: 'Missing or invalid tag' });
+      const r = await bsGet('/players/' + encodeURIComponent(tag));
+      res.writeHead(r.status, { 'Content-Type': 'application/json; charset=utf-8' });
+      return res.end(r.text);
+    }
+
+    if (p === '/version') {
+      try {
+        const data = fs.readFileSync(path.join(__dirname, 'version.json'), 'utf8');
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+        return res.end(data);
+      } catch (_) { return send(res, 404, { error: 'version.json not found' }); }
+    }
+
+    if (p === '/img') return proxyImage(req, res, url.searchParams.get('url'));
