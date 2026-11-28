@@ -297,8 +297,7 @@ header {
   background: var(--surface2); border-radius: 10px; padding: 14px;
   border: 1px solid var(--border2);
 }
-.tuto-card-title {  font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;  color: var(--accent3); letter-spacing: 1px; margin-bottom: 8px;
-  display: flex; align-items: center; gap: 6px;
+.tuto-card-title {  font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;  color: var(--accent3); letter-spacing: 1px; margin-bottom: 8px;  display: flex; align-items: center; gap: 6px;
 }
 .tuto-card p { font-size: 12px; color: var(--text-muted); font-family: 'Inter', sans-serif; line-height: 1.55; }
 .tuto-legend { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
@@ -597,8 +596,7 @@ header {
 .hc-badge {
   position: absolute; top: 7px; left: 7px;  background: linear-gradient(135deg, #a78bfa, #7c3aed);
   color: #fff; font-size: 8px; font-weight: 800;  font-family: 'Orbitron', monospace; padding: 2px 5px; border-radius: 4px;
-  letter-spacing: 0.5px; box-shadow: 0 0 8px rgba(167,139,250,0.5); z-index: 2;
-}
+  letter-spacing: 0.5px; box-shadow: 0 0 8px rgba(167,139,250,0.5); z-index: 2;}
 .hc-unlock-badge {
   position: absolute; top: 7px; left: 7px;
   background: rgba(41,212,255,0.15); border: 1px solid rgba(41,212,255,0.4);
@@ -897,8 +895,7 @@ header {
   min-height: 60px;
 }
 .anl-res-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: grid;  grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-bottom: 12px;
 }
@@ -1197,8 +1194,7 @@ footer {
   font-family: 'Inter', sans-serif;  flex-shrink: 0;
 }
 
-.sim-res-input {
-  flex: 1;
+.sim-res-input {  flex: 1;
   background: transparent;
   border: none;
   color: var(--accent);
@@ -1498,7 +1494,6 @@ footer {
 }
 .hc-status.unlocked { background: rgba(167,139,250,0.2); color: #a78bfa; border: 1px solid rgba(167,139,250,0.4); }
 .hc-status.available { background: rgba(255,201,0,0.15); color: #ffc900; border: 1px solid rgba(255,201,0,0.3); }
-
 /* ── CALC BTN FIX (no overflow) ── */
 .resource-calc-btn {
   width: 100%;
@@ -1797,8 +1792,7 @@ button:disabled { cursor: wait; }
         <span class="sort-label" data-i18n="sortBy">SORT BY</span>
         <button class="sort-btn active" onclick="sortBrawlers('trophies')" id="sortTrophies" data-i18n="sortTrophies">Trophies</button>
         <button class="sort-btn" onclick="sortBrawlers('tier')" id="sortClass" data-i18n="sortClass">Class</button>
-        <button class="sort-btn" onclick="sortBrawlers('rarity')" id="sortRarity" data-i18n="sortRarity">Rarity</button>
-        <button class="sort-btn" onclick="sortBrawlers('power')" id="sortPower" data-i18n="sortPower">Power</button>
+        <button class="sort-btn" onclick="sortBrawlers('rarity')" id="sortRarity" data-i18n="sortRarity">Rarity</button>        <button class="sort-btn" onclick="sortBrawlers('power')" id="sortPower" data-i18n="sortPower">Power</button>
         <button class="sort-btn" onclick="sortBrawlers('name')" id="sortName" data-i18n="sortName">Name</button>
       </div>
       <div class="brawler-grid" id="brawlerGrid"></div>
@@ -2097,8 +2091,7 @@ function setLang(lang) {
     const btn = document.getElementById('langBtn'+l.charAt(0).toUpperCase()+l.slice(1));
     if(btn) btn.classList.toggle('active', l===lang);
   });
-  applyTranslations();
-  if(playerData) renderDashboard(playerData);
+  applyTranslations();  if(playerData) renderDashboard(playerData);
 }
 
 // Backend : même origine si la page est servie par le serveur (Render/localhost), sinon URL Render.
@@ -2193,7 +2186,10 @@ async function fetchPlayer() {
   let data = null;
 
   try {
-    const res = await fetch(`${API_BASE}/api/meta-recommendations/${enc}`);
+    const resources = getResources();
+    const hasBudgetInput = document.getElementById('resCoins').value.trim() !== '' || document.getElementById('resPP').value.trim() !== '';
+    const budgetQuery = hasBudgetInput ? `?coins=${encodeURIComponent(resources.coins)}&pp=${encodeURIComponent(resources.pp)}` : '';
+    const res = await fetch(`${API_BASE}/api/meta-recommendations/${enc}${budgetQuery}`);
     if(res.status===404) {
       showLoader(false);
       document.getElementById('searchBtn').disabled=false;
@@ -2397,8 +2393,7 @@ let currentSort = 'trophies';
 
 function sortBrawlers(by) {
   currentSort = by;
-  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
-  const ids = {trophies:'sortTrophies',tier:'sortClass',rarity:'sortRarity',power:'sortPower',name:'sortName'};
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));  const ids = {trophies:'sortTrophies',tier:'sortClass',rarity:'sortRarity',power:'sortPower',name:'sortName'};
   const el = document.getElementById(ids[by]);
   if(el) el.classList.add('active');
   if(playerData?.brawlers) renderBrawlers(playerData.brawlers);
@@ -2571,10 +2566,26 @@ function updateResourceSummary() {
   }
 }
 
+let resourceRefreshTimer = null;
 function saveResources(){
   localStorage.setItem('user_resources', JSON.stringify(getResources()));
   updateResourceSummary();
-  if(playerData) renderPriorities(playerData.brawlers);
+  if(playerData) {
+    renderPriorities(playerData.brawlers);
+    clearTimeout(resourceRefreshTimer);
+    resourceRefreshTimer = setTimeout(async () => {
+      const resources = getResources();
+      const hasBudgetInput = document.getElementById('resCoins').value.trim() !== '' || document.getElementById('resPP').value.trim() !== '';
+      const query = hasBudgetInput ? `?coins=${encodeURIComponent(resources.coins)}&pp=${encodeURIComponent(resources.pp)}` : '';
+      try {
+        const response = await fetch(`${API_BASE}/api/meta-recommendations/${encodeURIComponent(playerData.tag)}${query}`);
+        if (!response.ok) return;
+        const payload = await response.json();
+        applyMeta(payload);
+        renderPriorities(playerData.brawlers);
+      } catch (_) { /* conserve le classement actuel si le rafraîchissement échoue */ }
+    }, 650);
+  }
 }
 
 function loadResources(){
@@ -2697,7 +2708,6 @@ Sois concis et expert.`;
   } catch(e) {
     document.getElementById('anlAiText').textContent = `⚠️ IA indisponible. Tier ${tier} · PWR ${brawler.power}/11`;
   }
-
   // Auto-run simulation
   runAnlSimulation();
 }
@@ -2997,8 +3007,7 @@ function runSimulation() {
   } else if (targetLevel === 11) {
     verdictEl.className = 'sim-verdict max';
     verdictEl.textContent = `⚡ PARFAIT ! Tu peux maxer ${brawler.name} complètement (+${levelsGained} niveaux) ! Il te restera ${remainCoins.toLocaleString()} pièces et ${remainPP.toLocaleString()} PP pour d'autres upgrades.`;
-  } else if (levelsGained >= 3 && (tier === 'S' || tier === 'A')) {
-    verdictEl.className = 'sim-verdict good';
+  } else if (levelsGained >= 3 && (tier === 'S' || tier === 'A')) {    verdictEl.className = 'sim-verdict good';
     verdictEl.textContent = `✅ Excellent investissement ! +${levelsGained} niveaux sur un brawler Tier ${tier}. ${targetLevel >= 9 ? 'Les Star Powers seront débloqués !' : ''} Priorité haute recommandée.`;
   } else if (levelsGained >= 1) {
     verdictEl.className = 'sim-verdict warn';
@@ -3244,11 +3253,3 @@ document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems',
 
         <!-- Unlocks -->
         <div class="sim-unlocks" id="simUnlocks"></div>
-
-        <!-- Budget -->
-        <div class="sim-budget">
-          <div class="sim-budget-title">BILAN DES RESSOURCES</div>
-          <div class="sim-budget-row">
-            <span class="sim-budget-label">💰 Coût total (pièces)</span>
-            <span class="sim-budget-cost" id="simCostCoins">—</span>
-          </div>
