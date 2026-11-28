@@ -1490,6 +1490,39 @@ button:disabled { cursor: wait; }
 .insight-label { display:block; color:var(--text-muted); font:700 9px 'Inter',sans-serif; letter-spacing:1px; margin-bottom:7px; }
 .insight-cell strong { display:block; color:var(--accent); font:700 clamp(15px,2.4vw,22px) 'Orbitron',monospace; overflow-wrap:anywhere; }
 @media(max-width:520px) { .personal-insights { grid-template-columns:1fr 1fr; } .insight-cell:last-child { grid-column:1 / -1; } }
+
+/* UI refinement: official item icons, clearer hierarchy and responsive detail cards */
+.equipment-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.055);border:1px solid var(--border2)}
+.equipment-icon img{display:block;width:20px;height:20px;object-fit:contain}
+.equipment-icon.is-owned{background:rgba(74,222,128,.10);border-color:rgba(74,222,128,.42)}
+.equipment-icon.is-missing{background:rgba(255,255,255,.035);opacity:.78}
+.priority-item{gap:12px;padding:14px 12px;align-items:center}
+.priority-info{min-width:0;display:flex;flex-direction:column;gap:6px}
+.priority-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap;line-height:1.35}
+.priority-details{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--text2);font:600 12px Inter,sans-serif;line-height:1.6}
+.priority-details>span{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:7px;background:rgba(255,255,255,.035);border:1px solid var(--border2)}
+.cost-tag{padding:4px 8px!important;background:rgba(247,201,72,.055)!important;border-color:rgba(247,201,72,.15)!important}
+.analyser-btn,.analyser-card-btn{min-height:36px;padding:9px 10px;font-size:10px;letter-spacing:.35px;white-space:normal;line-height:1.35}
+.anl-body,.sim-body{padding:clamp(14px,3vw,24px)}
+.anl-section-title{font-size:12px;letter-spacing:1.35px;line-height:1.5;margin-bottom:12px}
+.anl-res-item,.sim-res-item{min-height:54px;padding:11px 13px;border-radius:12px}
+.anl-res-input,.sim-res-input{font-size:15px;min-height:28px}
+.anl-sim-title,.sim-unlocks-title{font-size:12px;letter-spacing:1.2px;line-height:1.5}
+.sim-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sim-stat-card{padding:13px;border-radius:12px;min-width:0}
+.sim-stat-label{font-size:10px;line-height:1.5;letter-spacing:.7px}
+.sim-stat-value{font-size:clamp(17px,4vw,22px);overflow-wrap:anywhere}
+.sim-stat-delta{font-size:12px;line-height:1.5}
+.anl-budget{padding:12px 14px;border-radius:12px;gap:9px}
+.anl-budget-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 12px Inter,sans-serif;line-height:1.6}
+.anl-budget-row>span:last-child{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;color:var(--text2);font-weight:700}
+.anl-unlock-item,.sim-unlock-item{display:flex;align-items:center;gap:9px;padding:10px 12px;font-size:12px;line-height:1.5}
+@media(max-width:520px){.priority-item{gap:8px;padding:11px 9px}.priority-rank{font-size:12px}.priority-score{font-size:16px!important}.analyser-btn{font-size:9px;padding:8px 7px}.anl-sim-compare{gap:6px}.anl-sim-card{padding:10px 7px}.anl-sim-power{font-size:27px}.sim-compare-grid{gap:7px}.sim-card{padding:10px 7px}.sim-card-power{font-size:25px}.anl-res-row{gap:7px}.anl-res-item{padding:9px 8px;gap:5px}.anl-res-input::placeholder,.sim-res-input::placeholder{font-size:10px}}
+
+.resource-cost-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:16px}
+.resource-cost-icon img{width:15px;height:15px;object-fit:contain}
+.priority-equipment{display:inline-flex!important;align-items:center;gap:4px!important}.priority-equipment .equipment-icon{width:22px;height:22px;flex-basis:22px;border-radius:6px}.priority-equipment .equipment-icon img{width:17px;height:17px}.priority-equipment b{margin-left:2px;color:var(--text2);font:700 11px Inter,sans-serif}
+.sim-calc-btn:disabled{opacity:.68;cursor:progress;transform:none!important}
 </style>
 </head>
 <body>
@@ -1795,7 +1828,7 @@ const TRANSLATIONS = {
     hcLocked: "HC DISPONIBLE",
     lowTrophies: "Peu joué",
     resourcesTitle:"MES RESSOURCES", resourcesRequired:"Obligatoires pour calculer tes priorités", resourcesExplain:"L’API ne transmet pas ton inventaire. Saisis tes pièces et tes Power Points (0 accepté) pour débloquer les recommandations.", coinsLabel:"Pièces", ppLabel:"Power Points", gemsLabel:"Gemmes", creditsLabel:"Crédits", simulate:"⚡ SIMULER L’UPGRADE", simulating:"SIMULATION EN COURS…", simTitle:"SIMULATION DE PROGRESSION", current:"MAINTENANT", after:"APRÈS", health:"Points de vie", damage:"Dégâts par attaque", spent:"Dépensé", remaining:"Ressources restantes", relativeOnly:"Variation relative par rapport au niveau 1 ; les valeurs exactes de base varient selon le Brawler.",
-    statsLoading:"Chargement des statistiques du jeu…", statsUnavailable:"Statistiques exactes indisponibles pour ce Brawler.", statsSource:"Données extraites des fichiers du jeu Brawl Stars.", damagePerProjectile:"Dégâts par projectile", fullBurst:"Dégâts si tous les projectiles touchent", insufficient:"Ressources insuffisantes pour le prochain niveau.", maxed:"Ce Brawler est déjà au niveau maximum.", buyTracking:"SUIVI DES ÉQUIPEMENTS", buyTrackingHelp:"Indique les équipements déjà achetés pour ce Brawler.", unlockEmpty:"Les gadgets se débloquent au niveau 7 et les Star Powers au niveau 9.", unlockGadgets:"Gadgets débloqués", unlockSP:"Star Powers débloqués", unlockMax:"Niveau maximum atteint", equipment:"Équipements à acheter",
+    statsLoading:"Chargement des statistiques du jeu…", statsUnavailable:"Statistiques exactes indisponibles pour ce Brawler.", statsSource:"Données extraites des fichiers du jeu Brawl Stars.", damagePerProjectile:"Dégâts par projectile", fullBurst:"Dégâts si tous les projectiles touchent", insufficient:"Ressources insuffisantes pour le prochain niveau.", maxed:"Ce Brawler est déjà au niveau maximum.", buyTracking:"SUIVI DES ÉQUIPEMENTS", buyTrackingHelp:"Indique les équipements déjà achetés pour ce Brawler.", unlockEmpty:"Les gadgets se débloquent au niveau 7 et les Star Powers au niveau 9.", unlockGadgets:"Gadgets débloqués", unlockSP:"Star Powers débloqués", unlockMax:"Niveau maximum atteint", equipment:"Équipements à acheter",gadget:"Gadget", starPower:"Star Power", simulateMax:"⚡ SIMULER L’UPGRADE MAXIMUM", upgradeBudget:"⚡ BUDGET D’AMÉLIORATION", ownedStatus:"POSSÉDÉ", missingStatus:"À ACHETER", hyperchargeLabel:"Hypercharge", alreadyMaxShort:"Déjà au maximum", hyperchargeAvailable:"Hypercharge disponible", unlocksHeading:"DÉBLOCAGES", unlockGadgetsLegacy:"Gadgets débloqués au niveau 7", unlockSPLegacy:"Star Powers débloqués au niveau 9", hyperchargePotential:"Hypercharge potentielle débloquée (niveau MAX)", maxAbsolute:"Brawler au niveau maximum absolu !", rank25Access:"Rang 25+ accessible avec ce Brawler", buyFirstSP:"Achète maintenant ton premier Star Power !", buySecondSP:"Achète le deuxième Star Power !", buyFirstGadget:"Achète maintenant ton premier Gadget !", buySecondGadget:"Achète le deuxième Gadget !", alreadyMaxVerdict:"⚡ Ce Brawler est déjà au niveau maximum ! Active son Hypercharge pour profiter de tout son potentiel.", insufficientBudget:"❌ Budget insuffisant pour monter même d'un niveau.", perfectUpgrade:"⚡ PARFAIT ! Tu peux maxer", excellentInvestment:"✅ Excellent investissement !", highPriorityRecommended:"Priorité haute recommandée.", saveForSP:"Économise pour atteindre le niveau 9 qui débloque les Star Powers.", keepGoing:"Bon progrès, continue !", extrasAvailable:"Extras disponibles :",
   },
   en: {
     tagline: "Smart Upgrade Advisor",
@@ -1828,7 +1861,7 @@ const TRANSLATIONS = {
     hcLocked: "HC AVAILABLE",
     lowTrophies: "Rarely played",
     resourcesTitle:"MY RESOURCES", resourcesRequired:"Required to calculate your priorities", resourcesExplain:"The API does not provide your inventory. Enter your Coins and Power Points (0 is valid) to unlock recommendations.", coinsLabel:"Coins", ppLabel:"Power Points", gemsLabel:"Gems", creditsLabel:"Credits", simulate:"⚡ SIMULATE UPGRADE", simulating:"SIMULATION RUNNING…", simTitle:"PROGRESSION SIMULATION", current:"CURRENT", after:"AFTER", health:"Health points", damage:"Damage per attack", spent:"Spent", remaining:"Resources remaining", relativeOnly:"Relative change from power 1; exact base values vary by Brawler.",
-    statsLoading:"Loading in-game statistics…", statsUnavailable:"Exact stats are unavailable for this Brawler.", statsSource:"Data extracted from Brawl Stars game files.", damagePerProjectile:"Damage per projectile", fullBurst:"Damage if all projectiles hit", insufficient:"Not enough resources for the next level.", maxed:"This Brawler is already at maximum power.", buyTracking:"EQUIPMENT TRACKER", buyTrackingHelp:"Track the equipment you have already purchased for this Brawler.", unlockEmpty:"Gadgets unlock at power 7 and Star Powers at power 9.", unlockGadgets:"Gadgets unlocked", unlockSP:"Star Powers unlocked", unlockMax:"Maximum power reached", equipment:"Equipment to buy",
+    statsLoading:"Loading in-game statistics…", statsUnavailable:"Exact stats are unavailable for this Brawler.", statsSource:"Data extracted from Brawl Stars game files.", damagePerProjectile:"Damage per projectile", fullBurst:"Damage if all projectiles hit", insufficient:"Not enough resources for the next level.", maxed:"This Brawler is already at maximum power.", buyTracking:"EQUIPMENT TRACKER", buyTrackingHelp:"Track the equipment you have already purchased for this Brawler.", unlockEmpty:"Gadgets unlock at power 7 and Star Powers at power 9.", unlockGadgets:"Gadgets unlocked", unlockSP:"Star Powers unlocked", unlockMax:"Maximum power reached", equipment:"Equipment to buy",gadget:"Gadget", starPower:"Star Power", simulateMax:"⚡ SIMULATE MAX UPGRADE", upgradeBudget:"⚡ UPGRADE BUDGET", ownedStatus:"OWNED", missingStatus:"TO BUY", hyperchargeLabel:"Hypercharge", alreadyMaxShort:"Already maxed", hyperchargeAvailable:"Hypercharge available", unlocksHeading:"UNLOCKS", unlockGadgetsLegacy:"Gadgets unlocked at power 7", unlockSPLegacy:"Star Powers unlocked at power 9", hyperchargePotential:"Potential Hypercharge unlocked (MAX power)", maxAbsolute:"Brawler at absolute maximum power!", rank25Access:"Rank 25+ now accessible with this Brawler", buyFirstSP:"Buy your first Star Power!", buySecondSP:"Buy the second Star Power!", buyFirstGadget:"Buy your first Gadget!", buySecondGadget:"Buy the second Gadget!", alreadyMaxVerdict:"⚡ This Brawler is already at maximum power! Activate its Hypercharge to use its full potential.", insufficientBudget:"❌ Not enough resources to gain even one level.", perfectUpgrade:"⚡ PERFECT! You can max out", excellentInvestment:"✅ Excellent investment!", highPriorityRecommended:"High priority recommended.", saveForSP:"Save up to reach power 9 and unlock Star Powers.", keepGoing:"Good progress, keep going!", extrasAvailable:"Available extras:",
   },
   es: {
     tagline: "Asesor inteligente de mejoras",
@@ -1852,7 +1885,7 @@ const TRANSLATIONS = {
     hcLocked: "HC DISPONIBLE",
     lowTrophies: "Poco jugado",
     resourcesTitle:"MIS RECURSOS", resourcesRequired:"Necesarios para calcular tus prioridades", resourcesExplain:"La API no proporciona tu inventario. Introduce tus monedas y puntos de fuerza (0 es válido) para desbloquear recomendaciones.", coinsLabel:"Monedas", ppLabel:"Puntos de fuerza", gemsLabel:"Gemas", creditsLabel:"Créditos", simulate:"⚡ SIMULAR MEJORA", simulating:"SIMULACIÓN EN CURSO…", simTitle:"SIMULACIÓN DE PROGRESO", current:"ACTUAL", after:"DESPUÉS", health:"Puntos de vida", damage:"Daño por ataque", spent:"Gastado", remaining:"Recursos restantes", relativeOnly:"Variación relativa desde el nivel 1; los valores base exactos varían según el Brawler.",
-    statsLoading:"Cargando estadísticas del juego…", statsUnavailable:"Las estadísticas exactas no están disponibles para este Brawler.", statsSource:"Datos extraídos de los archivos del juego Brawl Stars.", damagePerProjectile:"Daño por proyectil", fullBurst:"Daño si impactan todos los proyectiles", insufficient:"No hay recursos suficientes para el siguiente nivel.", maxed:"Este Brawler ya está al máximo nivel.", buyTracking:"SEGUIMIENTO DE EQUIPO", buyTrackingHelp:"Marca el equipo que ya has comprado para este Brawler.", unlockEmpty:"Los gadgets se desbloquean en el nivel 7 y los Star Powers en el nivel 9.", unlockGadgets:"Gadgets desbloqueados", unlockSP:"Star Powers desbloqueados", unlockMax:"Nivel máximo alcanzado", equipment:"Equipo por comprar",
+    statsLoading:"Cargando estadísticas del juego…", statsUnavailable:"Las estadísticas exactas no están disponibles para este Brawler.", statsSource:"Datos extraídos de los archivos del juego Brawl Stars.", damagePerProjectile:"Daño por proyectil", fullBurst:"Daño si impactan todos los proyectiles", insufficient:"No hay recursos suficientes para el siguiente nivel.", maxed:"Este Brawler ya está al máximo nivel.", buyTracking:"SEGUIMIENTO DE EQUIPO", buyTrackingHelp:"Marca el equipo que ya has comprado para este Brawler.", unlockEmpty:"Los gadgets se desbloquean en el nivel 7 y los Star Powers en el nivel 9.", unlockGadgets:"Gadgets desbloqueados", unlockSP:"Star Powers desbloqueados", unlockMax:"Nivel máximo alcanzado", equipment:"Equipo por comprar",gadget:"Gadget", starPower:"Star Power", simulateMax:"⚡ SIMULAR MEJORA MÁXIMA", upgradeBudget:"⚡ PRESUPUESTO DE MEJORA", ownedStatus:"COMPRADO", missingStatus:"POR COMPRAR", hyperchargeLabel:"Hipercarga", alreadyMaxShort:"Ya está al máximo", hyperchargeAvailable:"Hipercarga disponible", unlocksHeading:"DESBLOQUEOS", unlockGadgetsLegacy:"Gadgets desbloqueados en el nivel 7", unlockSPLegacy:"Star Powers desbloqueados en el nivel 9", hyperchargePotential:"Hipercarga potencial desbloqueada (nivel MÁX.)", maxAbsolute:"¡Brawler al nivel máximo absoluto!", rank25Access:"Rango 25+ disponible con este Brawler", buyFirstSP:"¡Compra tu primer Star Power!", buySecondSP:"¡Compra el segundo Star Power!", buyFirstGadget:"¡Compra tu primer Gadget!", buySecondGadget:"¡Compra el segundo Gadget!", alreadyMaxVerdict:"⚡ ¡Este Brawler ya está al máximo! Activa su Hipercarga para aprovechar todo su potencial.", insufficientBudget:"❌ No hay recursos suficientes para subir ni un nivel.", perfectUpgrade:"⚡ ¡PERFECTO! Puedes maximizar", excellentInvestment:"✅ ¡Excelente inversión!", highPriorityRecommended:"Se recomienda alta prioridad.", saveForSP:"Ahorra para llegar al nivel 9 y desbloquear los Star Powers.", keepGoing:"¡Buen progreso, sigue así!", extrasAvailable:"Extras disponibles:",
   }
 };
 
@@ -1948,7 +1981,7 @@ function applyTranslations() {
   translateDynamicUi();
 }
 
-function translateDynamicUi(){const d=TRANSLATIONS[currentLang]||TRANSLATIONS.en;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(d[k])el.textContent=d[k];});}
+function translateDynamicUi(){const d=TRANSLATIONS[currentLang]||TRANSLATIONS.en;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(d[k])el.textContent=d[k];});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const k=el.getAttribute('data-i18n-placeholder');if(d[k])el.setAttribute('placeholder',d[k]);});}
 function setLang(lang) {
   if(!['fr','en','es'].includes(lang)) lang = 'fr';
   currentLang = lang;
@@ -2195,12 +2228,8 @@ function icon(type, size='16px', style='') {
   return `<span style="font-size:14px;${style}">${fallback}</span>`;
 }
 
-function iconSp(owned) {
-  return `<span class="sp-dot${owned?' sp-owned':''}"></span>`;
-}
-function iconGad(owned) {
-  return `<span class="gad-dot${owned?' gad-owned':''}"></span>`;
-}
+function iconSp(owned) { return `<span class="equipment-icon equipment-icon--sp ${owned?'is-owned':'is-missing'}" title="${t('starPower')}" aria-label="${t('starPower')}">${icon('sp','19px')}</span>`; }
+function iconGad(owned) { return `<span class="equipment-icon equipment-icon--gadget ${owned?'is-owned':'is-missing'}" title="${t('gadget')}" aria-label="${t('gadget')}">${icon('gadget','19px')}</span>`; }
 
 function renderPriorities(brawlers) {
   const grid = document.getElementById('priorityGrid');
@@ -2227,20 +2256,20 @@ function renderPriorities(brawlers) {
     if(own){
       const sps = own.starPowers?.length||0, gads = own.gadgets?.length||0;
       details = `<span><span class="detail-label pwr-label">PWR</span> ${own.power}/11</span>
-        <span><span class="detail-label sp-label">SP</span> ${sps}/2</span>
-        <span><span class="detail-label gad-label">GAD</span> ${gads}/2</span>`;
+        <span class="priority-equipment"><span class="detail-label sp-label">SP</span> ${iconSp(sps>=1)}${iconSp(sps>=2)} <b>${sps}/2</b></span>
+        <span class="priority-equipment"><span class="detail-label gad-label">GAD</span> ${iconGad(gads>=1)}${iconGad(gads>=2)} <b>${gads}/2</b></span>`;
       if(own.power<11){
         const cost = getCostToMax(own.power), af = getAffordStatus(own);
         const afColor = af==='ok'?'#4ade80':af==='warn'?'var(--accent)':'#ff6b7a';
         const afText = af==='ok'?'✓ Budget OK':af==='warn'?'⚠ Partiel':af==='no'?'✗ Insuffisant':'';
         details += `<span class="cost-tag">
-            <span class="detail-label coin-label">PCS</span><span class="cost-coins">${cost.coins.toLocaleString()}</span>
+            <span class="resource-cost-icon">${icon('coins','15px')}</span><span class="cost-coins">${cost.coins.toLocaleString()}</span>
             <span style="opacity:0.5">·</span>
-            <span class="detail-label pp-label">PP</span><span class="cost-pp">${cost.pp.toLocaleString()}</span>
+            <span class="resource-cost-icon">${icon('pp','15px')}</span><span class="cost-pp">${cost.pp.toLocaleString()}</span>
             ${afText?`<span style="color:${afColor};font-size:10px;font-weight:700;margin-left:2px">${afText}</span>`:''}
           </span>`;
       }
-      action = `<button class="analyser-btn" onclick="openAnalyser(decodeB('${bData}'))">⚡ SIMULER</button>`;
+      action = `<button class="analyser-btn" data-i18n="simulate" onclick="openAnalyser(decodeB('${bData}'))">${t('simulate')}</button>`;
     } else {
       details = `<span>🔒 ${esc(t('notOwned'))}</span>`;
     }
@@ -2557,8 +2586,8 @@ async function runAnlSimulation(){
  '<div class="sim-stat-grid">'+statMarkup+'</div>'+
  (exact?'<div style="font:11px Inter,sans-serif;color:var(--text-muted);line-height:1.45;margin-bottom:10px">'+t('statsSource')+'</div>':'')+
  (unlocked.length?'<div class="anl-unlocks">'+unlocked.map(x=>'<div class="anl-unlock-item">'+esc(x)+'</div>').join('')+'</div>':'')+
- '<div class="anl-budget"><div class="anl-budget-row"><span>'+t('spent')+'</span><span>'+spentC.toLocaleString()+' 🪙 · '+spentP.toLocaleString()+' PP</span></div><div class="anl-budget-row"><span>'+t('remaining')+'</span><span>'+rcn.toLocaleString()+' 🪙 · '+rpn.toLocaleString()+' PP</span></div>'+
- (extras.length?'<div class="anl-budget-row"><span>'+t('equipment')+'</span><span>'+extras.map(e=>esc(e.label)+' +'+e.coins.toLocaleString()+' 🪙').join(' · ')+'</span></div>':'')+'</div>'+
+ '<div class="anl-budget"><div class="anl-budget-row"><span>'+t('spent')+'</span><span>'+icon('coins','16px')+' '+spentC.toLocaleString()+' · '+icon('pp','16px')+' '+spentP.toLocaleString()+'</span></div><div class="anl-budget-row"><span>'+t('remaining')+'</span><span>'+icon('coins','16px')+' '+rcn.toLocaleString()+' · '+icon('pp','16px')+' '+rpn.toLocaleString()+'</span></div>'+
+ (extras.length?'<div class="anl-budget-row"><span>'+t('equipment')+'</span><span>'+extras.map(e=>esc(e.label)+' +'+e.coins.toLocaleString()+' '+icon('coins','15px')).join(' · ')+'</span></div>':'')+'</div>'+
  '<div class="anl-sim-verdict '+(to===from?'bad':to===11?'max':'good')+'">'+esc(verdict)+'</div>';
  out.style.display='block';out.classList.remove('anl-sim-result-animated');void out.offsetWidth;out.classList.add('anl-sim-result-animated');
  const fill=document.getElementById('simLevelFill'),lvl=document.getElementById('simAnimatedLevel');
@@ -2573,7 +2602,7 @@ async function runAnlSimulation(){
   if(fill)fill.style.width=((n-from)/Math.max(1,to-from))*100+'%';
   if(n>from)await wait(230);
  }
- if(btn){btn.disabled=false;btn.textContent=old||t('simulate');}
+ if(btn){btn.disabled=false;btn.textContent=t('simulate');}
 }
 function closeAnl(e) {
   if (e && e.target !== document.getElementById('anlOverlay')) return;
@@ -2595,31 +2624,31 @@ function getUnlocksAtLevel(brawler, fromLevel, toLevel) {
   const gads = brawler.gadgets?.length || 0;
 
   if (fromLevel < 9 && toLevel >= 9) {
-    unlocks.push({ icon: '⭐', text: 'Star Powers débloqués au niveau 9', color: '#f7c948' });
+    unlocks.push({ icon: icon('sp','18px'), text: t('unlockSPLegacy'), color: '#f7c948' });
   }
   if (fromLevel < 7 && toLevel >= 7) {
-    unlocks.push({ icon: '🔧', text: 'Gadgets débloqués au niveau 7', color: '#ff7043' });
+    unlocks.push({ icon: icon('gadget','18px'), text: t('unlockGadgetsLegacy'), color: '#ff7043' });
   }
   if (fromLevel < 11 && toLevel === 11) {
-    unlocks.push({ icon: '⚡', text: 'Hypercharge potentielle débloquée (niveau MAX)', color: '#a78bfa' });
-    unlocks.push({ icon: '👑', text: 'Brawler au niveau maximum absolu !', color: '#f7c948' });
+    unlocks.push({ icon: icon('hypercharge','18px'), text: t('hyperchargePotential'), color: '#a78bfa' });
+    unlocks.push({ icon: '👑', text: t('maxAbsolute'), color: '#f7c948' });
   }
   if (fromLevel < 10 && toLevel >= 10) {
-    unlocks.push({ icon: '🏆', text: 'Rang 25+ accessible avec ce brawler', color: '#29d4ff' });
+    unlocks.push({ icon: '🏆', text: t('rank25Access'), color: '#29d4ff' });
   }
 
   // Star powers owned
   if (sps === 0 && toLevel >= 9) {
-    unlocks.push({ icon: '⭐', text: 'Achète maintenant ton premier Star Power !', color: '#f7c948' });
+    unlocks.push({ icon: icon('sp','18px'), text: t('buyFirstSP'), color: '#f7c948' });
   }
   if (sps === 1 && toLevel >= 9) {
-    unlocks.push({ icon: '⭐', text: 'Achète le deuxième Star Power !', color: '#f7c948' });
+    unlocks.push({ icon: icon('sp','18px'), text: t('buySecondSP'), color: '#f7c948' });
   }
   if (gads === 0 && toLevel >= 7) {
-    unlocks.push({ icon: '🔧', text: 'Achète maintenant ton premier Gadget !', color: '#ff7043' });
+    unlocks.push({ icon: icon('gadget','18px'), text: t('buyFirstGadget'), color: '#ff7043' });
   }
   if (gads === 1 && toLevel >= 7) {
-    unlocks.push({ icon: '🔧', text: 'Achète le deuxième Gadget !', color: '#ff7043' });
+    unlocks.push({ icon: icon('gadget','18px'), text: t('buySecondGadget'), color: '#ff7043' });
   }
 
   return unlocks;
@@ -2705,6 +2734,8 @@ async function updateLegacyStats(brawler, fromLevel, toLevel){
 async function runSimulation() {
   const brawler = currentSimBrawler;
   if (!brawler) return;
+  const calcBtn=document.getElementById('simCalcButton');
+  if(calcBtn){calcBtn.disabled=true;calcBtn.textContent=t('simulating');}
 
   const coins = parseInt(document.getElementById('simCoins').value) || 0;
   const pp = parseInt(document.getElementById('simPP').value) || 0;
@@ -2719,9 +2750,9 @@ async function runSimulation() {
   if (brawler.power >= 11) {
     // Already max
     document.getElementById('simPowerBefore').textContent = 'PWR 11';
-    document.getElementById('simSubBefore').textContent = 'Déjà au maximum !';
+    document.getElementById('simSubBefore').textContent = t('alreadyMaxShort');
     document.getElementById('simPowerAfter').textContent = 'PWR 11 ⚡';
-    document.getElementById('simSubAfter').textContent = 'Hypercharge disponible';
+    document.getElementById('simSubAfter').textContent = t('hyperchargeAvailable');
     document.getElementById('simCostCoins').textContent = '0';
     document.getElementById('simCostPP').textContent = '0';
     document.getElementById('simRemainCoins').textContent = coins.toLocaleString();
@@ -2729,8 +2760,9 @@ async function runSimulation() {
     document.getElementById('simUnlocks').innerHTML = '';
     await updateLegacyStats(brawler, 11, 11);
     document.getElementById('simVerdict').className = 'sim-verdict max';
-    document.getElementById('simVerdict').textContent = '⚡ Ce brawler est déjà au niveau maximum ! Active son Hypercharge pour dominer.';
+    document.getElementById('simVerdict').textContent = t('alreadyMaxVerdict');
     document.getElementById('simComparison').classList.add('show');
+    if(calcBtn){calcBtn.disabled=false;calcBtn.textContent=t('simulateMax');}
     return;
   }
 
@@ -2748,7 +2780,7 @@ async function runSimulation() {
   // Unlocks
   const unlocks = getUnlocksAtLevel(brawler, brawler.power, targetLevel);
   const unlocksHTML = unlocks.length > 0
-    ? `<div class="sim-unlocks-title">🎁 DÉBLOCAGES</div>` +
+    ? `<div class="sim-unlocks-title">🎁 ${t('unlocksHeading')}</div>` +
       unlocks.map(u => `<div class="sim-unlock-item"><span style="color:${u.color}">${u.icon}</span><span>${u.text}</span></div>`).join('')
     : '';
   document.getElementById('simUnlocks').innerHTML = unlocksHTML;
@@ -2785,18 +2817,19 @@ async function runSimulation() {
 
   if (levelsGained === 0) {
     verdictEl.className = 'sim-verdict bad';
-    verdictEl.textContent = `❌ Budget insuffisant pour monter même d'un niveau. Il te manque ${(UPGRADE_COSTS[brawler.power]?.coins - coins).toLocaleString()} pièces et/ou ${(UPGRADE_COSTS[brawler.power]?.pp - pp).toLocaleString()} PP pour le prochain niveau.`;
+    verdictEl.textContent = `${t('insufficientBudget')} Il te manque ${(UPGRADE_COSTS[brawler.power]?.coins - coins).toLocaleString()} ${t('coins')} et/ou ${(UPGRADE_COSTS[brawler.power]?.pp - pp).toLocaleString()} PP.`;
   } else if (targetLevel === 11) {
     verdictEl.className = 'sim-verdict max';
-    verdictEl.textContent = `⚡ PARFAIT ! Tu peux maxer ${brawler.name} complètement (+${levelsGained} niveaux) ! Il te restera ${remainCoins.toLocaleString()} pièces et ${remainPP.toLocaleString()} PP pour d'autres upgrades.`;
+    verdictEl.textContent = `${t('perfectUpgrade')} ${brawler.name} (+${levelsGained} niveaux) ! Il te restera ${remainCoins.toLocaleString()} ${t('coins')} et ${remainPP.toLocaleString()} PP.`;
   } else if (levelsGained >= 3 && (tier === 'S' || tier === 'A')) {    verdictEl.className = 'sim-verdict good';
-    verdictEl.textContent = `✅ Excellent investissement ! +${levelsGained} niveaux sur un brawler Tier ${tier}. ${targetLevel >= 9 ? 'Les Star Powers seront débloqués !' : ''} Priorité haute recommandée.`;
+    verdictEl.textContent = `${t('excellentInvestment')} +${levelsGained} niveaux sur un Brawler Tier ${tier}. ${targetLevel >= 9 ? t('unlockSPLegacy')+' ! ' : ''}${t('highPriorityRecommended')}`;
   } else if (levelsGained >= 1) {
     verdictEl.className = 'sim-verdict warn';
-    verdictEl.textContent = `⚠️ Tu peux gagner +${levelsGained} niveau(x) (PWR ${brawler.power} → ${targetLevel}). ${targetLevel < 9 ? 'Économise pour atteindre le niveau 9 qui débloque les Star Powers.' : 'Bon progrès, continue !'}`;
+    verdictEl.textContent = `⚠️ +${levelsGained} niveau(x) (PWR ${brawler.power} → ${targetLevel}). ${targetLevel < 9 ? t('saveForSP') : t('keepGoing')}`;
   }
 
   document.getElementById('simComparison').classList.add('show');
+  if(calcBtn){calcBtn.disabled=false;calcBtn.textContent=t('simulateMax');}
 }
 
 // ══════════════════════════════════════
@@ -2848,15 +2881,15 @@ function renderUnlockSelector(brawler) {
   const items = [];
 
   if(brawler.power >= 7) {
-    items.push({ label: `Gadget 1`, icon: '🔧', color:'#ff7043', owned: gads >= 1 });
-    items.push({ label: `Gadget 2`, icon: '🔧', color:'#ff7043', owned: gads >= 2 });
+    items.push({ label: `${t('gadget')} 1`, icon: icon('gadget','20px'), color:'#ff7043', owned: gads >= 1 });
+    items.push({ label: `${t('gadget')} 2`, icon: icon('gadget','20px'), color:'#ff7043', owned: gads >= 2 });
   }
   if(brawler.power >= 9) {
-    items.push({ label: `Star Power 1`, icon: '⭐', color:'#f7c948', owned: sps >= 1 });
-    items.push({ label: `Star Power 2`, icon: '⭐', color:'#f7c948', owned: sps >= 2 });
+    items.push({ label: `${t('starPower')} 1`, icon: icon('sp','20px'), color:'#f7c948', owned: sps >= 1 });
+    items.push({ label: `${t('starPower')} 2`, icon: icon('sp','20px'), color:'#f7c948', owned: sps >= 2 });
   }
   if(brawler.power === 11 && hcAvail) {
-    items.push({ label: `Hypercharge`, icon: '⚡', color:'#a78bfa', owned: hc });
+    items.push({ label: t('hyperchargeLabel'), icon: icon('hypercharge','20px'), color:'#a78bfa', owned: hc });
   }
 
   if(items.length === 0) {
@@ -2869,9 +2902,9 @@ function renderUnlockSelector(brawler) {
   empty.style.display = 'none';
   btns.innerHTML = items.map((item,i) => `
     <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:${item.owned?'rgba(74,222,128,0.1)':'var(--surface2)'};border:1px solid ${item.owned?'#4ade80':'var(--border2)'};border-radius:8px">
-      <span style="font-size:16px">${item.icon}</span>
-      <span style="flex:1;font-family:Orbitron,monospace;font-size:11px;color:${item.color}">${item.label}</span>
-      <span style="font-size:12px;font-weight:700;color:${item.owned?'#4ade80':'var(--text-muted)'}">${item.owned ? '✅ OWNED' : '⬜ NOT YET'}</span>
+      <span class="equipment-icon">${item.icon}</span>
+      <span style="flex:1;font-family:Inter,sans-serif;font-size:13px;font-weight:700;color:${item.color}">${item.label}</span>
+      <span style="font-size:11px;font-weight:800;color:${item.owned?'#4ade80':'var(--text-muted)'}">${item.owned ? '✓ '+t('ownedStatus') : '○ '+t('missingStatus')}</span>
     </div>`).join('');
 }
 
@@ -2951,15 +2984,15 @@ document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems',
     <div class="anl-body">
 
       <!-- Simulation Section -->
-      <div class="anl-section-title" style="margin-top:20px">⚡ BUDGET D'UPGRADE</div>
+      <div class="anl-section-title" style="margin-top:20px" data-i18n="upgradeBudget">⚡ BUDGET D'UPGRADE</div>
       <div class="anl-res-row">
         <div class="anl-res-item">
           <span class="anl-res-emoji"><img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.outerHTML='🪙'" style="width:20px;height:20px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="coins"></span>
-          <input type="number" class="anl-res-input" id="anlCoins" placeholder="Pièces" min="0">
+          <input type="number" class="anl-res-input" id="anlCoins" data-i18n-placeholder="coinsLabel" placeholder="Pièces" min="0">
         </div>
         <div class="anl-res-item">
           <span class="anl-res-emoji"><img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTU0LCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2MjQxIn0:supercell:8-ZWRxMziAJqycxYnJDeqPu7XHKhDegW_nxMdAfXjUA" onerror="this.outerHTML='🔵'" style="width:20px;height:20px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="pp"></span>
-          <input type="number" class="anl-res-input" id="anlPP" placeholder="Power Points" min="0">
+          <input type="number" class="anl-res-input" id="anlPP" data-i18n-placeholder="ppLabel" placeholder="Power Points" min="0">
         </div>
       </div>
       <button class="anl-sim-btn" id="anlSimButton" data-i18n="simulate" onclick="runAnlSimulation()">⚡ SIMULATE MAX UPGRADE</button>
@@ -2996,17 +3029,15 @@ document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems',
       <div style="font-size:11px;letter-spacing:2px;color:var(--text-muted);font-family:'Orbitron',monospace;margin-bottom:10px;">TON BUDGET ACTUEL</div>
       <div class="sim-resources">
         <div class="sim-res-item">
-          <span class="sim-res-label">💰</span>
-          <input type="number" class="sim-res-input" id="simCoins" placeholder="Pièces" min="0">
+          <span class="sim-res-label"><img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.outerHTML='🪙'" style="width:20px;height:20px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="coins"></span>
+          <input type="number" class="sim-res-input" id="simCoins" data-i18n-placeholder="coinsLabel" placeholder="Pièces" min="0">
         </div>
         <div class="sim-res-item">
           <span class="sim-res-label"><img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTU0LCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2MjQxIn0:supercell:8-ZWRxMziAJqycxYnJDeqPu7XHKhDegW_nxMdAfXjUA" onerror="this.outerHTML='🔵'" style="width:18px;height:18px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="pp"></span>
-          <input type="number" class="sim-res-input" id="simPP" placeholder="Power Points" min="0">
+          <input type="number" class="sim-res-input" id="simPP" data-i18n-placeholder="ppLabel" placeholder="Power Points" min="0">
         </div>
       </div>
-      <button class="sim-calc-btn" onclick="runSimulation()">
-        ⚡ SIMULER L'UPGRADE MAXIMUM
-      </button>
+      <button class="sim-calc-btn" id="simCalcButton" data-i18n="simulateMax" onclick="runSimulation()">⚡ SIMULER L'UPGRADE MAXIMUM</button>
 
       <!-- Results -->
       <div class="sim-comparison" id="simComparison">
