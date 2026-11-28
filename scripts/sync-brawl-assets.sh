@@ -118,7 +118,7 @@ dest.mkdir(parents=True, exist_ok=True)
 for name, url in parser.matches.items():
     req = Request(url, headers={"User-Agent": "Mozilla/5.0 BrawlScops asset sync"})
     data = urlopen(req, timeout=30).read()
-    if not (data.startswith((b"\\x89PNG", b"\\xff\\xd8", b"RIFF", b"GIF8")) or data.lstrip().startswith(b"<svg")):
+    if not (data.startswith((b"\x89PNG", b"\xff\xd8", b"RIFF", b"GIF8")) or data.lstrip().startswith(b"<svg")):
         raise SystemExit(f"Downloaded resource is not a recognized image: {name}")
 
     # Normalize Power Points to a transparent PNG. Remove only near-white
@@ -152,9 +152,9 @@ for name, url in parser.matches.items():
         print(f"Downloaded and background-cleaned official resource icon: {path} ({path.stat().st_size} bytes)")
         continue
 
-    if data.startswith(b"\\x89PNG"):
+    if data.startswith(b"\x89PNG"):
         ext = ".png"
-    elif data.startswith(b"\\xff\\xd8"):
+    elif data.startswith(b"\xff\xd8"):
         ext = ".jpg"
     elif data.startswith(b"RIFF") and b"WEBP" in data[:16]:
         ext = ".webp"
