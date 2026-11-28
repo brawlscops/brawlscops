@@ -2540,7 +2540,8 @@ function runAnlSimulation() {
   const levelsGained = targetLevel - brawler.power;
   const tier = getBrawlerTier(brawler.name,brawler.id);
 
-  // Unlocks  const unlocks = [];
+  // Unlocks
+  const unlocks = [];
   if (brawler.power < 7 && targetLevel >= 7) unlocks.push('🔧 Gadgets débloqués !');
   if (brawler.power < 9 && targetLevel >= 9) unlocks.push('⭐ Star Powers débloqués !');
   if (targetLevel === 11) unlocks.push('⚡ Niveau MAX — Hypercharge possible !');
@@ -2935,7 +2936,6 @@ if(lastTag) document.getElementById('tagInput').value = lastTag;
 })();
 
 function loadSavedTag(){const t=localStorage.getItem('saved_tag');if(t){document.getElementById('tagInput').value=t;}}
-}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('anlOverlay')?.classList.remove('open');document.getElementById('simOverlay')?.classList.remove('open');document.body.style.overflow='';}});
 document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems','resCredits'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',saveResources);});loadResources();});
 </script>
