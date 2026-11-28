@@ -1,5 +1,5 @@
 name: Sync local Brawl Stars image library
-# Re-run after fixing the PNG/JPEG signature checks in the asset sync script.
+# Asset sync retries run from the latest branch commit to avoid concurrent ref updates.
 
 on:
   workflow_dispatch:
