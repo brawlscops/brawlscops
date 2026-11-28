@@ -47,15 +47,67 @@ fi
 # commit invalid HTML files as images. Currency icons remain a separate task
 # until stable official asset URLs are available.
 
-# Power Points icon from the public Overwolf Brawl Stars asset repository.
-# The other currency icons are not present in the Brawlify CDN or this source.
-mkdir -p "$DEST/resources"
-curl --fail --location --silent --show-error --retry 3 \
-  'https://raw.githubusercontent.com/overwolfmobile/brawl-stars-assets/master/assets/game-icons/power_points.png' \
-  -o "$DEST/resources/power_points.png"
-if ! file --brief --mime-type "$DEST/resources/power_points.png" | grep -q '^image/'; then
-  echo "Power Points download is not an image" >&2
-  exit 1
-fi
+# Resource icons from Supercell's official Brawl Stars support article.
+# The article embeds the current currency artwork. Extract by accessible alt text
+# so the workflow does not depend on expiring signed Fan Kit URLs.
+python3 - <<'PY'
+from html.parser import HTMLParser
+from urllib.request import Request, urlopen
+from urllib.parse import urljoin
+from pathlib import Path
+import re
+
+page = "https://support.supercell.com/brawl-stars/en/articles/currencies-4.html"
+request = Request(page, headers={"User-Agent": "Mozilla/5.0 BrawlScops asset sync"})
+html = urlopen(request, timeout=30).read().decode("utf-8", "replace")
+
+class Images(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.matches = {}
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() != "img":
+            return
+        a = dict(attrs)
+        alt = (a.get("alt") or a.get("title") or "").strip().lower()
+        src = a.get("src") or a.get("data-src") or ""
+        if not src and a.get("srcset"):
+            src = a["srcset"].split(",")[0].strip().split(" ")[0]
+        if not src:
+            return
+        mapping = {
+            "coins": ("coins",),
+            "gems": ("gems",),
+            "credits": ("credits",),
+            "power points": ("power_points", "power point"),
+            "bling": ("bling",),
+            "xp doubler": ("xp_doubler",),
+            "club ticket": ("tickets",),
+        }
+        for filename, labels in mapping.items():
+            if any(label in alt for label in labels):
+                self.matches[filename] = urljoin(page, src)
+
+parser = Images()
+parser.feed(html)
+required = ("coins", "gems", "credits", "power_points")
+missing = [name for name in required if name not in parser.matches]
+if missing:
+    raise SystemExit("Official support article did not expose required images: " + ", ".join(missing))
+
+dest = Path("images/resources")
+dest.mkdir(parents=True, exist_ok=True)
+for name, url in parser.matches.items():
+    req = Request(url, headers={"User-Agent": "Mozilla/5.0 BrawlScops asset sync"})
+    data = urlopen(req, timeout=30).read()
+    if not data.startswith((b"\\x89PNG", b"\\xff\\xd8", b"RIFF", b"GIF8", b"<svg")):
+        raise SystemExit(f"Downloaded resource is not a recognized image: {name}")
+    ext = ".webp" if data.startswith(b"RIFF") and b"WEBP" in data[:16] else ".png"
+    path = dest / (name + ext)
+    path.write_bytes(data)
+    if ext != ".png":
+        (dest / (name + ".png")).unlink(missing_ok=True)
+    print(f"Downloaded official resource icon: {path} ({len(data)} bytes)")
+PY
 
 echo "Brawlify asset catalogue sync completed."
