@@ -100,20 +100,20 @@ dest.mkdir(parents=True, exist_ok=True)
 for name, url in parser.matches.items():
     req = Request(url, headers={"User-Agent": "Mozilla/5.0 BrawlScops asset sync"})
     data = urlopen(req, timeout=30).read()
-    if not data.startswith((b"\\x89PNG", b"\\xff\\xd8", b"RIFF", b"GIF8", b"<svg")):
+    if data.startswith((b"\x89PNG", b"\xff\xd8", b"RIFF", b"GIF8")) or data.lstrip().startswith(b"<svg"):
+        pass
+    else:
         raise SystemExit(f"Downloaded resource is not a recognized image: {name}")
-    if data.startswith(b"\\x89PNG"):
+    if data.startswith(b"\x89PNG"):
         ext = ".png"
-    elif data.startswith(b"\\xff\\xd8"):
+    elif data.startswith(b"\xff\xd8"):
         ext = ".jpg"
     elif data.startswith(b"RIFF") and b"WEBP" in data[:16]:
         ext = ".webp"
     elif data.startswith(b"GIF8"):
         ext = ".gif"
-    elif data.lstrip().startswith(b"<svg"):
-        ext = ".svg"
     else:
-        raise SystemExit(f"Unknown image format for {name}")
+        ext = ".svg"
     path = dest / (name + ext)
     path.write_bytes(data)
     if ext != ".png":
