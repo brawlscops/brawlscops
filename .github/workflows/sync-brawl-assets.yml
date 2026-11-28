@@ -1,4 +1,5 @@
 name: Sync local Brawl Stars image library
+# Re-run after fixing the PNG/JPEG signature checks in the asset sync script.
 
 on:
   workflow_dispatch:
