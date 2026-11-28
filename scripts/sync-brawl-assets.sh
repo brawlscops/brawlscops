@@ -79,10 +79,10 @@ class Images(HTMLParser):
             "coins": ("coins",),
             "gems": ("gems",),
             "credits": ("credits",),
-            "power points": ("power_points", "power point"),
+            "power_points": ("power points", "power point"),
             "bling": ("bling",),
-            "xp doubler": ("xp_doubler",),
-            "club ticket": ("tickets",),
+            "xp_doubler": ("xp doubler",),
+            "tickets": ("club ticket",),
         }
         for filename, labels in mapping.items():
             if any(label in alt for label in labels):
