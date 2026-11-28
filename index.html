@@ -1522,6 +1522,7 @@ button:disabled { cursor: wait; }
 .resource-cost-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:16px}
 .resource-cost-icon img{width:15px;height:15px;object-fit:contain}
 .priority-equipment{display:inline-flex!important;align-items:center;gap:4px!important}.priority-equipment .equipment-icon{width:22px;height:22px;flex-basis:22px;border-radius:6px}.priority-equipment .equipment-icon img{width:17px;height:17px}.priority-equipment b{margin-left:2px;color:var(--text2);font:700 11px Inter,sans-serif}
+.sim-calc-btn:disabled{opacity:.68;cursor:progress;transform:none!important}
 </style>
 </head>
 <body>
@@ -2733,6 +2734,8 @@ async function updateLegacyStats(brawler, fromLevel, toLevel){
 async function runSimulation() {
   const brawler = currentSimBrawler;
   if (!brawler) return;
+  const calcBtn=document.getElementById('simCalcButton');
+  if(calcBtn){calcBtn.disabled=true;calcBtn.textContent=t('simulating');}
 
   const coins = parseInt(document.getElementById('simCoins').value) || 0;
   const pp = parseInt(document.getElementById('simPP').value) || 0;
@@ -2759,6 +2762,7 @@ async function runSimulation() {
     document.getElementById('simVerdict').className = 'sim-verdict max';
     document.getElementById('simVerdict').textContent = t('alreadyMaxVerdict');
     document.getElementById('simComparison').classList.add('show');
+    if(calcBtn){calcBtn.disabled=false;calcBtn.textContent=t('simulateMax');}
     return;
   }
 
@@ -2825,6 +2829,7 @@ async function runSimulation() {
   }
 
   document.getElementById('simComparison').classList.add('show');
+  if(calcBtn){calcBtn.disabled=false;calcBtn.textContent=t('simulateMax');}
 }
 
 // ══════════════════════════════════════
