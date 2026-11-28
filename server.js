@@ -4,7 +4,7 @@
  *
  * Variables d'environnement :
  *   BS_TOKEN (ou BS_TOKEN_1..3) : clé(s) API officielle Brawl Stars
- *   (fichiers) meta-snapshot.json : tier list ranked de base (à mettre à jour) ; meta-override.json : tiers forcés
+ *   (fichiers) Meta snapshot : tier list Ranked de base ; meta-override.json : tiers forcés
  *   NEW_BRAWLERS_COUNT          : nb de brawlers les plus récents considérés "nouveaux" (défaut 3)
  *   META_SAMPLE_PLAYERS         : nb de top joueurs échantillonnés pour la méta (défaut 40)
  *   META_MIN_GAMES              : nb min de parties pour noter un brawler (défaut 10)
@@ -118,7 +118,7 @@ function catalogFromPlayer(player) {
 }
 
 /* ───────────── Méta : snapshot ranked + échantillon live ─────────────
- * 1) meta-snapshot.json : tier list issue des stats "ranked" (SeeMeta) — base fiable, à mettre à jour
+ * 1) Meta snapshot : tier list Ranked issue des statistiques communautaires (SeeMeta)
  * 2) live : win rate / popularité dans les battle logs des top joueurs (recalculé toutes les 6 h)
  * Score final = 75 % snapshot + 25 % live. Un brawler absent du snapshot (ex : nouveau brawler)
  * est noté uniquement par le live -> il apparaît dans la méta sans toucher au code.
