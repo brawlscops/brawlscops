@@ -2587,7 +2587,7 @@ function closeAnl(e) {
 let currentSimBrawler = null;
 
 // Données de stats par niveau (approximations basées sur les moyennes Brawl Stars)
-const LEVEL_STATS = Object.fromEntries(Array.from({length:11},(_,i)=>[i+1,{hp_pct:1+i*.05,dmg_pct:1+i*.05}]));
+// Les statistiques réelles sont chargées depuis les CSV du jeu via BrawlAPI.
 
 function getUnlocksAtLevel(brawler, fromLevel, toLevel) {
   const unlocks = [];
@@ -2678,7 +2678,32 @@ function closeSimulator(e) {
   document.body.style.overflow = '';
 }
 
-function runSimulation() {
+async 
+async function updateLegacyStats(brawler, fromLevel, toLevel){
+ const grid=document.getElementById('simStatsGrid');if(!grid)return;
+ grid.innerHTML='<div class="sim-stat-card sim-stat-unavailable">'+t('statsLoading')+'</div>';
+ let stats=null;try{stats=await getExactBrawlerStats(brawler);}catch(e){console.warn('[BrawlScops stats]',e.message);}
+ if(!stats){grid.innerHTML='<div class="sim-stat-card sim-stat-unavailable">'+t('statsUnavailable')+'</div>';return;}
+ const mult=l=>1+(Math.max(1,Math.min(11,l))-1)*.05;
+ const hp0=Math.round(stats.hp*mult(fromLevel)),hp1=Math.round(stats.hp*mult(toLevel));
+ const d0=Math.round(stats.damage*mult(fromLevel)),d1=Math.round(stats.damage*mult(toLevel));
+ const burst0=Math.round(stats.damage*stats.pellets*mult(fromLevel)),burst1=Math.round(stats.damage*stats.pellets*mult(toLevel));
+ grid.innerHTML='<div class="sim-stat-card"><div class="sim-stat-label">'+t('health')+'</div><div class="sim-stat-value" id="legacyHpValue">'+hp0.toLocaleString()+'</div><div class="sim-stat-delta">→ '+hp1.toLocaleString()+'</div></div>'+
+ '<div class="sim-stat-card"><div class="sim-stat-label">'+t('damagePerProjectile')+'</div><div class="sim-stat-value" id="legacyDamageValue">'+d0.toLocaleString()+'</div><div class="sim-stat-delta">→ '+d1.toLocaleString()+'</div></div>'+
+ '<div class="sim-stat-card"><div class="sim-stat-label">'+t('fullBurst')+'</div><div class="sim-stat-value" id="legacyBurstValue">'+burst0.toLocaleString()+'</div><div class="sim-stat-delta">→ '+burst1.toLocaleString()+'</div></div>'+
+ '<div style="grid-column:1/-1;font:11px Inter,sans-serif;color:var(--text-muted)">'+t('statsSource')+'</div>';
+ const frames=12;
+ for(let i=0;i<=frames;i++){
+  const p=i/frames,level=fromLevel+(toLevel-fromLevel)*p;
+  const hp=document.getElementById('legacyHpValue'),damage=document.getElementById('legacyDamageValue'),burst=document.getElementById('legacyBurstValue');
+  if(hp)hp.textContent=Math.round(stats.hp*mult(level)).toLocaleString();
+  if(damage)damage.textContent=Math.round(stats.damage*mult(level)).toLocaleString();
+  if(burst)burst.textContent=Math.round(stats.damage*stats.pellets*mult(level)).toLocaleString();
+  if(i<frames)await new Promise(resolve=>setTimeout(resolve,35));
+ }
+}
+
+async function runSimulation() {
   const brawler = currentSimBrawler;
   if (!brawler) return;
 
@@ -2703,6 +2728,7 @@ function runSimulation() {
     document.getElementById('simRemainCoins').textContent = coins.toLocaleString();
     document.getElementById('simRemainPP').textContent = pp.toLocaleString();
     document.getElementById('simUnlocks').innerHTML = '';
+    await updateLegacyStats(brawler, 11, 11);
     document.getElementById('simVerdict').className = 'sim-verdict max';
     document.getElementById('simVerdict').textContent = '⚡ Ce brawler est déjà au niveau maximum ! Active son Hypercharge pour dominer.';
     document.getElementById('simComparison').classList.add('show');
@@ -2714,12 +2740,11 @@ function runSimulation() {
 
   // Before / After display
   document.getElementById('simPowerBefore').textContent = `PWR ${brawler.power}`;
-  document.getElementById('simSubBefore').textContent = `${Math.round(LEVEL_STATS[brawler.power].hp_pct * 100)}% stats max`;
+  document.getElementById('simSubBefore').textContent = `PWR ${brawler.power}`;
 
   document.getElementById('simPowerAfter').textContent = `PWR ${targetLevel}`;
-  document.getElementById('simSubAfter').textContent = targetLevel === 11
-    ? '100% stats max ⚡'
-    : `${Math.round(LEVEL_STATS[targetLevel].hp_pct * 100)}% stats max`;
+  document.getElementById('simSubAfter').textContent = targetLevel === 11 ? 'MAX ⚡' : `PWR ${targetLevel}`;
+  await updateLegacyStats(brawler, brawler.power, targetLevel);
 
   // Unlocks
   const unlocks = getUnlocksAtLevel(brawler, brawler.power, targetLevel);
@@ -3002,4 +3027,5 @@ document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems',
         </div>
 
         <!-- Unlocks -->
+        <div class="sim-stat-grid" id="simStatsGrid"></div>
         <div class="sim-unlocks" id="simUnlocks"></div>
