@@ -24,7 +24,8 @@ const path = require('path');
 
 const PORT = process.env.PORT || 3000;
 const BS_API = 'https://api.brawlstars.com/v1';
-const BRAWLIFY_API = 'https://api.brawlify.com/v1/brawlers';
+const BRAWLIFY_API = 'https://api.brawlapi.com/v1/brawlers';
+const RARITY_DATA = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'brawler-rarities.json'), 'utf8')); } catch (_) { return { aliases: {}, brawlers: {} }; } })();
 const BS_TOKENS = [process.env.BS_TOKEN, process.env.BS_TOKEN_1, process.env.BS_TOKEN_2, process.env.BS_TOKEN_3].filter(Boolean);
 const NEW_COUNT = parseInt(process.env.NEW_BRAWLERS_COUNT, 10) || 3;
 const SAMPLE_PLAYERS = Math.min(parseInt(process.env.META_SAMPLE_PLAYERS, 10) || 40, 200);
@@ -69,9 +70,15 @@ function normalizeTag(raw) {
 const mk = (fr, en, es) => ({ fr, en, es });
 
 /* ───────────── Catalogue Brawlify (liste globale à jour) ───────────── */
-const RARITY_MAP = {
+const RARITY_MAP = Object.assign({
   'starting brawler': 'common', 'trophy road': 'common', 'common': 'common', 'rare': 'rare', 'super rare': 'super-rare',
   'epic': 'epic', 'mythic': 'mythic', 'legendary': 'legendary', 'ultra legendary': 'ultra-legendary'
+}, RARITY_DATA.aliases || {});
+const rarityFor = (id, name) => {
+  const entry = RARITY_DATA.brawlers?.[String(id)] || RARITY_DATA.brawlers?.[norm(name)];
+  if (typeof entry === 'string') return entry;
+  const raw = String(entry?.rarity || name || '').toLowerCase();
+  return RARITY_MAP[raw] || 'unknown';
 };
 let catalogCache = { at: 0, data: null, pending: null };
 
@@ -91,7 +98,7 @@ async function getCatalog() {
         byId[id] = {
           id,
           name: String(b.name).toUpperCase(),
-          rarity: RARITY_MAP[String(b.rarity?.name || '').toLowerCase()] || 'unknown',
+          rarity: rarityFor(id, b.rarity?.name),
           className: b.class?.name || 'Fighter',
           image: `https://cdn.brawlify.com/brawlers/borderless/${id}.png`
         };
@@ -111,7 +118,7 @@ async function getCatalog() {
 function catalogFromPlayer(player) {
   const byId = {};
   for (const b of player.brawlers || []) {
-    byId[b.id] = { id: b.id, name: String(b.name).toUpperCase(), rarity: 'unknown', className: 'Fighter',
+    byId[b.id] = { id: b.id, name: String(b.name).toUpperCase(), rarity: rarityFor(b.id, b.name),
                    image: `https://cdn.brawlify.com/brawlers/borderless/${b.id}.png` };
   }
   return byId;
