@@ -57,9 +57,12 @@ from urllib.parse import urljoin
 from pathlib import Path
 import re
 
-page = "https://support.supercell.com/brawl-stars/en/articles/currencies-4.html"
-request = Request(page, headers={"User-Agent": "Mozilla/5.0 BrawlScops asset sync"})
-html = urlopen(request, timeout=30).read().decode("utf-8", "replace")
+page = "https://sc-brawlstars.zendesk.com/api/v2/help_center/en-us/articles/49526629212955.json"
+request = Request(page, headers={"User-Agent": "Mozilla/5.0 BrawlScops asset sync", "Accept": "application/json"})
+payload = urlopen(request, timeout=30).read().decode("utf-8", "replace")
+import json
+article = json.loads(payload)["article"]
+html = article["body"]
 
 class Images(HTMLParser):
     def __init__(self):
