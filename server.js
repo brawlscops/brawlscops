@@ -277,8 +277,7 @@ function milestone(p) {
 
 function buildRecommendations(player, catalog, meta, personalStats, resources = {}) {
   const owned = new Map((player.brawlers || []).map(b => [b.id, b]));
-  const newIds = new Set(Object.keys(catalog).map(Number).sort((a, b) => b - a).slice(0, NEW_COUNT));  const ownedRecos = [], unownedRecos = [];
-  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const newIds = new Set(Object.keys(catalog).map(Number).sort((a, b) => b - a).slice(0, NEW_COUNT));  const ownedRecos = [], unownedRecos = [];  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const r1 = v => Math.round(clamp(v, 0, 10) * 10) / 10;
 
   for (const c of Object.values(catalog)) {
@@ -502,7 +501,9 @@ const server = http.createServer(async (req, res) => {
     if (m) {
       const tag = normalizeTag(m[1] ? decodeURIComponent(m[1]) : url.searchParams.get('tag'));
       if (!tag) return send(res, 400, { error: 'Invalid or missing tag' });
-      return send(res, 200, await buildPayload(tag));
+      const readResource = key => Math.max(0, Math.min(10000000, Number.parseInt(url.searchParams.get(key), 10) || 0));
+      const resources = { coins: readResource('coins'), pp: readResource('pp'), provided: url.searchParams.has('coins') && url.searchParams.has('pp') };
+      return send(res, 200, await buildPayload(tag, resources));
     }
 
     if (p === '/api/meta') {
