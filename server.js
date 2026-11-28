@@ -510,9 +510,9 @@ const server = http.createServer(async (req, res) => {
 
     if (p === '/api/meta') {
       const catalog = await getCatalog();
-      const { tierById, tiers, metaScore } = getTiers(catalog);
+      const { tierById, tiers } = getTiers(catalog);
       if (!metaCache.data && !metaCache.building) buildMeta();
-      return send(res, 200, { tiers, tierById, metaScore, meta: metaPublicInfo(),
+      return send(res, 200, { tiers, tierById, metaScore: getTiers(catalog).metaScore, meta: metaPublicInfo(),
         catalog: Object.fromEntries(Object.values(catalog).map(c => [c.id, { name: c.name, rarity: c.rarity, className: c.className }])) });
     }
 
@@ -534,3 +534,19 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p === '/img') return proxyImage(req, res, url.searchParams.get('url'));
+
+    if (p === '/api/ai' && req.method === 'POST') return handleAI(req, res);
+
+    send(res, 404, { error: 'Not found' });
+  } catch (e) {
+    console.error('[error]', req.url, e.message);
+    if (!res.headersSent) send(res, e.status || 500, { error: e.message });
+    else res.end();
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  setTimeout(buildMeta, 2000);                 // calcul initial de la méta
+  setInterval(buildMeta, META_TTL).unref();    // puis toutes les 6 h
+});
