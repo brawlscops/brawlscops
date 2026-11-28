@@ -277,8 +277,7 @@ function milestone(p) {
 
 function buildRecommendations(player, catalog, meta, personalStats, resources = {}) {
   const owned = new Map((player.brawlers || []).map(b => [b.id, b]));
-  const newIds = new Set(Object.keys(catalog).map(Number).sort((a, b) => b - a).slice(0, NEW_COUNT));
-  const ownedRecos = [], unownedRecos = [];
+  const newIds = new Set(Object.keys(catalog).map(Number).sort((a, b) => b - a).slice(0, NEW_COUNT));  const ownedRecos = [], unownedRecos = [];
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const r1 = v => Math.round(clamp(v, 0, 10) * 10) / 10;
 
@@ -503,16 +502,14 @@ const server = http.createServer(async (req, res) => {
     if (m) {
       const tag = normalizeTag(m[1] ? decodeURIComponent(m[1]) : url.searchParams.get('tag'));
       if (!tag) return send(res, 400, { error: 'Invalid or missing tag' });
-      const readResource = key => Math.max(0, Math.min(10000000, Number.parseInt(url.searchParams.get(key), 10) || 0));
-      const resources = { coins: readResource('coins'), pp: readResource('pp'), provided: url.searchParams.has('coins') && url.searchParams.has('pp') };
-      return send(res, 200, await buildPayload(tag, resources));
+      return send(res, 200, await buildPayload(tag));
     }
 
     if (p === '/api/meta') {
       const catalog = await getCatalog();
-      const { tierById, tiers, metaScore } = getTiers(catalog);
+      const { tierById, tiers } = getTiers(catalog);
       if (!metaCache.data && !metaCache.building) buildMeta();
-      return send(res, 200, { tiers, tierById, metaScore, meta: metaPublicInfo(),
+      return send(res, 200, { tiers, tierById, metaScore: getTiers(catalog).metaScore, meta: metaPublicInfo(),
         catalog: Object.fromEntries(Object.values(catalog).map(c => [c.id, { name: c.name, rarity: c.rarity, className: c.className }])) });
     }
 
@@ -534,3 +531,19 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p === '/img') return proxyImage(req, res, url.searchParams.get('url'));
+
+    if (p === '/api/ai' && req.method === 'POST') return handleAI(req, res);
+
+    send(res, 404, { error: 'Not found' });
+  } catch (e) {
+    console.error('[error]', req.url, e.message);
+    if (!res.headersSent) send(res, e.status || 500, { error: e.message });
+    else res.end();
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  setTimeout(buildMeta, 2000);                 // calcul initial de la méta
+  setInterval(buildMeta, META_TTL).unref();    // puis toutes les 6 h
+});
