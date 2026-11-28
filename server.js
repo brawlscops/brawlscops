@@ -257,8 +257,7 @@ function metaPublicInfo() {
     building: metaCache.building
   };
 }
-/* ───────────── Recommandations (la méta pilote la priorité) ─────────────
- * score /10 = méta + performance personnelle + budget disponible + progression + équipement + usage.
+/* ───────────── Recommandations (la méta pilote la priorité) ───────────── * score /10 = méta + performance personnelle + budget disponible + progression + équipement + usage.
  *             (+0.8 si nouveau brawler)
  * -> un brawler S de niveau 9 passe avant un brawler D de niveau 3.
  */
@@ -302,7 +301,7 @@ function buildRecommendations(player, catalog, meta, personalStats, resources = 
       const personal = personalStats?.byBrawler?.[c.id];
       const personalSignal = personal && personal.games >= 3 ? clamp((personal.winRate - 50) / 30, -1, 1) : 0;
       const personalText = personal ? mk(`Perf. perso ${personal.winRate}% (${personal.games} parties)`, `Personal WR ${personal.winRate}% (${personal.games} matches)`, `Rend. personal ${personal.winRate}% (${personal.games} partidas)`) : null;
-      const hasBudget = Number(resources.coins) > 0 && Number(resources.pp) > 0;
+      const hasBudget = resources.provided === true;
       const coinNeed = coinsToMax(b.power), ppNeed = ppToMax(b.power);
       const budgetFit = hasBudget ? clamp(Math.min(Number(resources.coins) / coinNeed, Number(resources.pp) / ppNeed), 0, 1) : 0.5;
       const budgetText = hasBudget ? mk(
@@ -385,7 +384,7 @@ async function buildPersonalStats(tag) {
 const profileCache = new Map();
 
 async function buildPayload(tag, resources = {}) {
-  const cacheKey = `${tag}|${Number(resources.coins) || 0}|${Number(resources.pp) || 0}`;
+  const cacheKey = `${tag}|${Number(resources.coins) || 0}|${Number(resources.pp) || 0}|${resources.provided ? 1 : 0}`;
   const hit = profileCache.get(cacheKey);
   if (hit && Date.now() - hit.at < PROFILE_TTL) return hit.payload;
 
@@ -498,7 +497,7 @@ const server = http.createServer(async (req, res) => {
       const tag = normalizeTag(m[1] ? decodeURIComponent(m[1]) : url.searchParams.get('tag'));
       if (!tag) return send(res, 400, { error: 'Invalid or missing tag' });
       const readResource = key => Math.max(0, Math.min(10000000, Number.parseInt(url.searchParams.get(key), 10) || 0));
-      const resources = { coins: readResource('coins'), pp: readResource('pp') };
+      const resources = { coins: readResource('coins'), pp: readResource('pp'), provided: url.searchParams.has('coins') && url.searchParams.has('pp') };
       return send(res, 200, await buildPayload(tag, resources));
     }
 
