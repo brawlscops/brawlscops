@@ -257,16 +257,16 @@ function metaPublicInfo() {
     building: metaCache.building
   };
 }
-
 /* ───────────── Recommandations (la méta pilote la priorité) ─────────────
- * score /10 = 10 × ( 0.55 × méta  +  0.15 × niveaux restants  +  0.10 × gadgets/SP manquants
- *                    + 0.12 × rentabilité (peu de pièces restantes)  +  0.08 × brawler réellement joué )
+ * score /10 = méta + performance personnelle + budget disponible + progression + équipement + usage.
  *             (+0.8 si nouveau brawler)
  * -> un brawler S de niveau 9 passe avant un brawler D de niveau 3.
  */
 const LEVEL_COINS = { 1: 20, 2: 35, 3: 75, 4: 140, 5: 290, 6: 480, 7: 800, 8: 1250, 9: 1875, 10: 2800 };
+const LEVEL_PP = { 1: 20, 2: 30, 3: 50, 4: 80, 5: 130, 6: 210, 7: 340, 8: 550, 9: 890, 10: 1440 };
 const MAX_COINS = 7765;
 const coinsToMax = p => { let c = 0; for (let l = p; l < 11; l++) c += LEVEL_COINS[l] || 0; return c; };
+const ppToMax = p => { let c = 0; for (let l = p; l < 11; l++) c += LEVEL_PP[l] || 0; return c; };
 const joinR = (...parts) => ({ fr: parts.map(p => p.fr).join(' · '), en: parts.map(p => p.en).join(' · '), es: parts.map(p => p.es).join(' · ') });
 
 function milestone(p) {
@@ -275,7 +275,7 @@ function milestone(p) {
   return mk(`Plus que ${11 - p} niv. pour maxer`, `${11 - p} level(s) left to max`, `Faltan ${11 - p} nivel(es) para el máximo`);
 }
 
-function buildRecommendations(player, catalog, meta, personalStats) {
+function buildRecommendations(player, catalog, meta, personalStats, resources = {}) {
   const owned = new Map((player.brawlers || []).map(b => [b.id, b]));
   const newIds = new Set(Object.keys(catalog).map(Number).sort((a, b) => b - a).slice(0, NEW_COUNT));
   const ownedRecos = [], unownedRecos = [];
@@ -302,12 +302,20 @@ function buildRecommendations(player, catalog, meta, personalStats) {
       const personal = personalStats?.byBrawler?.[c.id];
       const personalSignal = personal && personal.games >= 3 ? clamp((personal.winRate - 50) / 30, -1, 1) : 0;
       const personalText = personal ? mk(`Perf. perso ${personal.winRate}% (${personal.games} parties)`, `Personal WR ${personal.winRate}% (${personal.games} matches)`, `Rend. personal ${personal.winRate}% (${personal.games} partidas)`) : null;
+      const hasBudget = Number(resources.coins) > 0 && Number(resources.pp) > 0;
+      const coinNeed = coinsToMax(b.power), ppNeed = ppToMax(b.power);
+      const budgetFit = hasBudget ? clamp(Math.min(Number(resources.coins) / coinNeed, Number(resources.pp) / ppNeed), 0, 1) : 0.5;
+      const budgetText = hasBudget ? mk(
+        Number(resources.coins) >= coinNeed && Number(resources.pp) >= ppNeed ? 'Budget suffisant pour maxer' : 'Budget insuffisant pour maxer',
+        Number(resources.coins) >= coinNeed && Number(resources.pp) >= ppNeed ? 'Enough resources to max' : 'Not enough resources to max',
+        Number(resources.coins) >= coinNeed && Number(resources.pp) >= ppNeed ? 'Recursos suficientes para maximizar' : 'Recursos insuficientes para maximizar'
+      ) : null;
       if (b.power < 11) {
         const levelNeed = (11 - b.power) / 10;
         const build = ((2 - sp) + (2 - gad)) / 4;
         const roi = 1 - coinsToMax(b.power) / MAX_COINS;
-        const raw = 0.45 * metaPts + 0.10 * (0.5 + 0.5 * personalSignal) + 0.15 * levelNeed + 0.10 * build + 0.12 * roi + 0.08 * play;
-        const parts = [newTxt, metaTxt, personalText, milestone(b.power), lowNote].filter(Boolean);
+        const raw = 0.40 * metaPts + 0.10 * (0.5 + 0.5 * personalSignal) + 0.10 * budgetFit + 0.15 * levelNeed + 0.10 * build + 0.08 * roi + 0.07 * play;
+        const parts = [newTxt, metaTxt, personalText, budgetText, milestone(b.power), lowNote].filter(Boolean);
         ownedRecos.push({ ...base, kind: 'level', owned: true, power: b.power, trophies: b.trophies || 0,
                           score: r1(raw * 10 + (isNew ? 0.8 : 0)), reason: joinR(...parts) });
       } else {
@@ -376,8 +384,9 @@ async function buildPersonalStats(tag) {
 /* ───────────── Payload principal ───────────── */
 const profileCache = new Map();
 
-async function buildPayload(tag) {
-  const hit = profileCache.get(tag);
+async function buildPayload(tag, resources = {}) {
+  const cacheKey = `${tag}|${Number(resources.coins) || 0}|${Number(resources.pp) || 0}`;
+  const hit = profileCache.get(cacheKey);
   if (hit && Date.now() - hit.at < PROFILE_TTL) return hit.payload;
 
   const [pr, catalogMaybe, personalStats] = await Promise.all([
@@ -401,14 +410,14 @@ async function buildPayload(tag) {
   const { tierById, tiers, metaScore } = meta;
   const payload = {
     player,
-    recommendations: buildRecommendations(player, catalog, meta, personalStats),
+    recommendations: buildRecommendations(player, catalog, meta, personalStats, resources),
     personalStats,
     tiers, tierById,
     catalog: Object.fromEntries(Object.values(catalog).map(c => [c.id, { name: c.name, rarity: c.rarity, className: c.className }])),
     meta: metaPublicInfo()
   };
   if (profileCache.size > 200) profileCache.clear();
-  profileCache.set(tag, { at: Date.now(), payload });
+  profileCache.set(cacheKey, { at: Date.now(), payload });
   return payload;
 }
 
@@ -488,7 +497,9 @@ const server = http.createServer(async (req, res) => {
     if (m) {
       const tag = normalizeTag(m[1] ? decodeURIComponent(m[1]) : url.searchParams.get('tag'));
       if (!tag) return send(res, 400, { error: 'Invalid or missing tag' });
-      return send(res, 200, await buildPayload(tag));
+      const readResource = key => Math.max(0, Math.min(10000000, Number.parseInt(url.searchParams.get(key), 10) || 0));
+      const resources = { coins: readResource('coins'), pp: readResource('pp') };
+      return send(res, 200, await buildPayload(tag, resources));
     }
 
     if (p === '/api/meta') {
@@ -517,19 +528,3 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p === '/img') return proxyImage(req, res, url.searchParams.get('url'));
-
-    if (p === '/api/ai' && req.method === 'POST') return handleAI(req, res);
-
-    send(res, 404, { error: 'Not found' });
-  } catch (e) {
-    console.error('[error]', req.url, e.message);
-    if (!res.headersSent) send(res, e.status || 500, { error: e.message });
-    else res.end();
-  }
-});
-
-server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-  setTimeout(buildMeta, 2000);                 // calcul initial de la méta
-  setInterval(buildMeta, META_TTL).unref();    // puis toutes les 6 h
-});
