@@ -2195,12 +2195,8 @@ function icon(type, size='16px', style='') {
   return `<span style="font-size:14px;${style}">${fallback}</span>`;
 }
 
-function iconSp(owned) {
-  return `<span class="sp-dot${owned?' sp-owned':''}"></span>`;
-}
-function iconGad(owned) {
-  return `<span class="gad-dot${owned?' gad-owned':''}"></span>`;
-}
+function iconSp(owned) { return `<span class="equipment-icon equipment-icon--sp ${owned?'is-owned':'is-missing'}" title="${t('starPower')}" aria-label="${t('starPower')}">${icon('sp','19px')}</span>`; }
+function iconGad(owned) { return `<span class="equipment-icon equipment-icon--gadget ${owned?'is-owned':'is-missing'}" title="${t('gadget')}" aria-label="${t('gadget')}">${icon('gadget','19px')}</span>`; }
 
 function renderPriorities(brawlers) {
   const grid = document.getElementById('priorityGrid');
@@ -2240,7 +2236,7 @@ function renderPriorities(brawlers) {
             ${afText?`<span style="color:${afColor};font-size:10px;font-weight:700;margin-left:2px">${afText}</span>`:''}
           </span>`;
       }
-      action = `<button class="analyser-btn" onclick="openAnalyser(decodeB('${bData}'))">⚡ SIMULER</button>`;
+      action = `<button class="analyser-btn" data-i18n="simulate" onclick="openAnalyser(decodeB('${bData}'))">${t('simulate')}</button>`;
     } else {
       details = `<span>🔒 ${esc(t('notOwned'))}</span>`;
     }
