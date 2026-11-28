@@ -4,8 +4,7 @@
  *
  * Variables d'environnement :
  *   BS_TOKEN (ou BS_TOKEN_1..3) : clé(s) API officielle Brawl Stars
- *   GROQ_API_KEY                : clé Groq (optionnelle, utilisée si l'utilisateur n'en fournit pas)
- *   (fichiers) meta-snapshot.json : tier list ranked de base (à mettre à jour) ; meta-override.json : tiers forcés
+ *   (fichiers) Meta snapshot : tier list Ranked de base ; meta-override.json : tiers forcés
  *   NEW_BRAWLERS_COUNT          : nb de brawlers les plus récents considérés "nouveaux" (défaut 3)
  *   META_SAMPLE_PLAYERS         : nb de top joueurs échantillonnés pour la méta (défaut 40)
  *   META_MIN_GAMES              : nb min de parties pour noter un brawler (défaut 10)
@@ -17,7 +16,6 @@
  *   GET  /player?tag=XXX | /?tag=XXX        -> (legacy) profil brut
  *   GET  /img?url=https://cdn.brawlify.com/ -> proxy d'images
  *   GET  /version, GET /health
- *   POST /api/ai                            -> proxy Groq (la clé n'est plus exposée côté client)
  */
 const http = require('http');
 const https = require('https');
@@ -28,7 +26,6 @@ const PORT = process.env.PORT || 3000;
 const BS_API = 'https://api.brawlstars.com/v1';
 const BRAWLIFY_API = 'https://api.brawlify.com/v1/brawlers';
 const BS_TOKENS = [process.env.BS_TOKEN, process.env.BS_TOKEN_1, process.env.BS_TOKEN_2, process.env.BS_TOKEN_3].filter(Boolean);
-const GROQ_ENV_KEY = process.env.GROQ_API_KEY || '';
 const NEW_COUNT = parseInt(process.env.NEW_BRAWLERS_COUNT, 10) || 3;
 const SAMPLE_PLAYERS = Math.min(parseInt(process.env.META_SAMPLE_PLAYERS, 10) || 40, 200);
 const MIN_GAMES = parseInt(process.env.META_MIN_GAMES, 10) || 10;
@@ -94,7 +91,7 @@ async function getCatalog() {
         byId[id] = {
           id,
           name: String(b.name).toUpperCase(),
-          rarity: RARITY_MAP[String(b.rarity?.name || '').toLowerCase()] || 'rare',
+          rarity: RARITY_MAP[String(b.rarity?.name || '').toLowerCase()] || 'unknown',
           className: b.class?.name || 'Fighter',
           image: `https://cdn.brawlify.com/brawlers/borderless/${id}.png`
         };
@@ -114,14 +111,14 @@ async function getCatalog() {
 function catalogFromPlayer(player) {
   const byId = {};
   for (const b of player.brawlers || []) {
-    byId[b.id] = { id: b.id, name: String(b.name).toUpperCase(), rarity: 'rare', className: 'Fighter',
+    byId[b.id] = { id: b.id, name: String(b.name).toUpperCase(), rarity: 'unknown', className: 'Fighter',
                    image: `https://cdn.brawlify.com/brawlers/borderless/${b.id}.png` };
   }
   return byId;
 }
 
 /* ───────────── Méta : snapshot ranked + échantillon live ─────────────
- * 1) meta-snapshot.json : tier list issue des stats "ranked" (SeeMeta) — base fiable, à mettre à jour
+ * 1) Meta snapshot : tier list Ranked issue des statistiques communautaires (SeeMeta)
  * 2) live : win rate / popularité dans les battle logs des top joueurs (recalculé toutes les 6 h)
  * Score final = 75 % snapshot + 25 % live. Un brawler absent du snapshot (ex : nouveau brawler)
  * est noté uniquement par le live -> il apparaît dans la méta sans toucher au code.
@@ -276,6 +273,7 @@ function milestone(p) {
 }
 
 function buildRecommendations(player, catalog, meta, personalStats, resources = {}) {
+  if (resources.provided !== true) return [];
   const owned = new Map((player.brawlers || []).map(b => [b.id, b]));
   const newIds = new Set(Object.keys(catalog).map(Number).sort((a, b) => b - a).slice(0, NEW_COUNT));
   const ownedRecos = [], unownedRecos = [];
@@ -447,43 +445,11 @@ function proxyImage(req, res, imgUrl) {
   });
 }
 
-/* ───────────── Proxy Groq ───────────── */
-function readBody(req, limit = 20000) {
-  return new Promise((resolve, reject) => {
-    let b = '';
-    req.on('data', c => { b += c; if (b.length > limit) { reject(Object.assign(new Error('Payload too large'), { status: 413 })); req.destroy(); } });
-    req.on('end', () => resolve(b));
-    req.on('error', reject);
-  });
-}
-
-async function handleAI(req, res) {
-  let body;
-  try { body = JSON.parse(await readBody(req)); } catch (_) { return send(res, 400, { error: { message: 'Invalid JSON' } }); }
-  const msg = body?.messages?.[0]?.content;
-  if (typeof msg !== 'string' || !msg || msg.length > 4000) return send(res, 400, { error: { message: 'Invalid prompt' } });
-  const bearer = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-  const key = bearer.startsWith('gsk_') ? bearer : GROQ_ENV_KEY;
-  if (!key) return send(res, 503, { error: { message: 'IA non configurée (GROQ_API_KEY manquante côté serveur)' } });
-  try {
-    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model: 'llama-3.3-70b-versatile', max_tokens: Math.min(parseInt(body.max_tokens, 10) || 900, 1000), messages: [{ role: 'user', content: msg }] }),
-      signal: AbortSignal.timeout(30000)
-    });
-    res.writeHead(r.status, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(await r.text());
-  } catch (e) {
-    send(res, 502, { error: { message: 'Groq unreachable' } });
-  }
-}
-
 /* ───────────── Serveur HTTP ───────────── */
 const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
 
   const url = new URL(req.url, 'http://x');
@@ -534,8 +500,6 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (p === '/img') return proxyImage(req, res, url.searchParams.get('url'));
-
-    if (p === '/api/ai' && req.method === 'POST') return handleAI(req, res);
 
     send(res, 404, { error: 'Not found' });
   } catch (e) {
