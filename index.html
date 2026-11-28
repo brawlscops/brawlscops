@@ -1521,6 +1521,7 @@ button:disabled { cursor: wait; }
 
 .resource-cost-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:16px}
 .resource-cost-icon img{width:15px;height:15px;object-fit:contain}
+.priority-equipment{display:inline-flex!important;align-items:center;gap:4px!important}.priority-equipment .equipment-icon{width:22px;height:22px;flex-basis:22px;border-radius:6px}.priority-equipment .equipment-icon img{width:17px;height:17px}.priority-equipment b{margin-left:2px;color:var(--text2);font:700 11px Inter,sans-serif}
 </style>
 </head>
 <body>
@@ -2254,8 +2255,8 @@ function renderPriorities(brawlers) {
     if(own){
       const sps = own.starPowers?.length||0, gads = own.gadgets?.length||0;
       details = `<span><span class="detail-label pwr-label">PWR</span> ${own.power}/11</span>
-        <span><span class="detail-label sp-label">SP</span> ${sps}/2</span>
-        <span><span class="detail-label gad-label">GAD</span> ${gads}/2</span>`;
+        <span class="priority-equipment"><span class="detail-label sp-label">SP</span> ${iconSp(sps>=1)}${iconSp(sps>=2)} <b>${sps}/2</b></span>
+        <span class="priority-equipment"><span class="detail-label gad-label">GAD</span> ${iconGad(gads>=1)}${iconGad(gads>=2)} <b>${gads}/2</b></span>`;
       if(own.power<11){
         const cost = getCostToMax(own.power), af = getAffordStatus(own);
         const afColor = af==='ok'?'#4ade80':af==='warn'?'var(--accent)':'#ff6b7a';
