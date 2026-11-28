@@ -217,8 +217,7 @@ function computeMeta(catalog) {
       for (const n of names) { const id = byName.get(norm(n)); if (id && TIER_VALUE[tier] != null) snap[id] = TIER_VALUE[tier]; }
     }
   }
-  const live = metaCache.data?.liveReady ? metaCache.data.live : {};
-  const forced = {};
+  const live = metaCache.data?.liveReady ? metaCache.data.live : {};  const forced = {};
   for (const [k, v] of Object.entries(readJson('meta-override.json', {}))) {
     const id = byName.get(norm(k)) || (catalog[k] ? Number(k) : null);
     if (id && TIER_VALUE[v] != null) forced[id] = v;
@@ -276,7 +275,7 @@ function milestone(p) {
   return mk(`Plus que ${11 - p} niv. pour maxer`, `${11 - p} level(s) left to max`, `Faltan ${11 - p} nivel(es) para el máximo`);
 }
 
-function buildRecommendations(player, catalog, meta) {
+function buildRecommendations(player, catalog, meta, personalStats) {
   const owned = new Map((player.brawlers || []).map(b => [b.id, b]));
   const newIds = new Set(Object.keys(catalog).map(Number).sort((a, b) => b - a).slice(0, NEW_COUNT));
   const ownedRecos = [], unownedRecos = [];
@@ -300,12 +299,15 @@ function buildRecommendations(player, catalog, meta) {
     if (b) {
       const sp = b.starPowers?.length || 0, gad = b.gadgets?.length || 0;
       const play = Math.min((b.trophies || 0) / 1000, 1);
+      const personal = personalStats?.byBrawler?.[c.id];
+      const personalSignal = personal && personal.games >= 3 ? clamp((personal.winRate - 50) / 30, -1, 1) : 0;
+      const personalText = personal ? mk(`Perf. perso ${personal.winRate}% (${personal.games} parties)`, `Personal WR ${personal.winRate}% (${personal.games} matches)`, `Rend. personal ${personal.winRate}% (${personal.games} partidas)`) : null;
       if (b.power < 11) {
         const levelNeed = (11 - b.power) / 10;
         const build = ((2 - sp) + (2 - gad)) / 4;
         const roi = 1 - coinsToMax(b.power) / MAX_COINS;
-        const raw = 0.55 * metaPts + 0.15 * levelNeed + 0.10 * build + 0.12 * roi + 0.08 * play;
-        const parts = [newTxt, metaTxt, milestone(b.power), lowNote].filter(Boolean);
+        const raw = 0.45 * metaPts + 0.10 * (0.5 + 0.5 * personalSignal) + 0.15 * levelNeed + 0.10 * build + 0.12 * roi + 0.08 * play;
+        const parts = [newTxt, metaTxt, personalText, milestone(b.power), lowNote].filter(Boolean);
         ownedRecos.push({ ...base, kind: 'level', owned: true, power: b.power, trophies: b.trophies || 0,
                           score: r1(raw * 10 + (isNew ? 0.8 : 0)), reason: joinR(...parts) });
       } else {
@@ -328,6 +330,49 @@ function buildRecommendations(player, catalog, meta) {
   return [...ownedRecos, ...unownedRecos.sort(bySc).slice(0, 5)].sort(bySc);
 }
 
+
+/* ───────────── Statistiques personnelles (battlelog officiel) ───────────── */
+async function buildPersonalStats(tag) {
+  try {
+    const r = await bsGet('/players/' + encodeURIComponent(tag) + '/battlelog');
+    if (!r.ok || !Array.isArray(r.json?.items)) return null;
+    const total = { games: 0, wins: 0, losses: 0, draws: 0 };
+    const byBrawler = {}, byMode = {};
+    for (const item of r.json.items) {
+      const battle = item?.battle;
+      if (!battle || !['victory', 'defeat', 'draw'].includes(battle.result)) continue;
+      const players = Array.isArray(battle.teams) ? battle.teams.flat()
+        : Array.isArray(battle.players) ? battle.players : [];
+      const me = players.find(p => String(p.tag || '').toUpperCase() === tag.toUpperCase());
+      if (!me?.brawler?.id) continue;
+      const win = battle.result === 'victory';
+      total.games++;
+      if (win) total.wins++;
+      else if (battle.result === 'draw') total.draws++;
+      else total.losses++;
+      const id = Number(me.brawler.id);
+      const b = byBrawler[id] || (byBrawler[id] = { games: 0, wins: 0 });
+      b.games++; if (win) b.wins++;
+      const mode = String(item.event?.mode || battle.mode || 'unknown');
+      const m = byMode[mode] || (byMode[mode] = { games: 0, wins: 0 });
+      m.games++; if (win) m.wins++;
+    }
+    const finish = bucket => Object.fromEntries(Object.entries(bucket).map(([k,v]) => [k, {
+      games: v.games, wins: v.wins, winRate: Math.round(v.wins / Math.max(1, v.games) * 1000) / 10
+    }]));
+    return {
+      ...total,
+      winRate: total.games ? Math.round(total.wins / total.games * 1000) / 10 : null,
+      byBrawler: finish(byBrawler),
+      byMode: finish(byMode),
+      updatedAt: new Date().toISOString()
+    };
+  } catch (e) {
+    console.warn('[battlelog] indisponible :', e.message);
+    return null;
+  }
+}
+
 /* ───────────── Payload principal ───────────── */
 const profileCache = new Map();
 
@@ -335,9 +380,10 @@ async function buildPayload(tag) {
   const hit = profileCache.get(tag);
   if (hit && Date.now() - hit.at < PROFILE_TTL) return hit.payload;
 
-  const [pr, catalogMaybe] = await Promise.all([
+  const [pr, catalogMaybe, personalStats] = await Promise.all([
     bsGet('/players/' + encodeURIComponent(tag)),
-    getCatalog().catch(e => { console.error('[catalog]', e.message); return null; })
+    getCatalog().catch(e => { console.error('[catalog]', e.message); return null; }),
+    buildPersonalStats(tag)
   ]);
   if (!pr.ok || !pr.json) {
     const e = new Error(pr.status === 404 ? 'Player not found'
@@ -355,8 +401,9 @@ async function buildPayload(tag) {
   const { tierById, tiers, metaScore } = meta;
   const payload = {
     player,
-    recommendations: buildRecommendations(player, catalog, meta),
-    tiers, tierById, metaScore,
+    recommendations: buildRecommendations(player, catalog, meta, personalStats),
+    personalStats,
+    tiers, tierById,
     catalog: Object.fromEntries(Object.values(catalog).map(c => [c.id, { name: c.name, rarity: c.rarity, className: c.className }])),
     meta: metaPublicInfo()
   };
@@ -446,9 +493,9 @@ const server = http.createServer(async (req, res) => {
 
     if (p === '/api/meta') {
       const catalog = await getCatalog();
-      const { tierById, tiers } = getTiers(catalog);
+      const { tierById, tiers, metaScore } = getTiers(catalog);
       if (!metaCache.data && !metaCache.building) buildMeta();
-      return send(res, 200, { tiers, tierById, metaScore: getTiers(catalog).metaScore, meta: metaPublicInfo(),
+      return send(res, 200, { tiers, tierById, metaScore, meta: metaPublicInfo(),
         catalog: Object.fromEntries(Object.values(catalog).map(c => [c.id, { name: c.name, rarity: c.rarity, className: c.className }])) });
     }
 
