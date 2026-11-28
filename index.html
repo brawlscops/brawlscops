@@ -1490,6 +1490,34 @@ button:disabled { cursor: wait; }
 .insight-label { display:block; color:var(--text-muted); font:700 9px 'Inter',sans-serif; letter-spacing:1px; margin-bottom:7px; }
 .insight-cell strong { display:block; color:var(--accent); font:700 clamp(15px,2.4vw,22px) 'Orbitron',monospace; overflow-wrap:anywhere; }
 @media(max-width:520px) { .personal-insights { grid-template-columns:1fr 1fr; } .insight-cell:last-child { grid-column:1 / -1; } }
+
+/* UI refinement: official item icons, clearer hierarchy and responsive detail cards */
+.equipment-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.055);border:1px solid var(--border2)}
+.equipment-icon img{display:block;width:20px;height:20px;object-fit:contain}
+.equipment-icon.is-owned{background:rgba(74,222,128,.10);border-color:rgba(74,222,128,.42)}
+.equipment-icon.is-missing{background:rgba(255,255,255,.035);opacity:.78}
+.priority-item{gap:12px;padding:14px 12px;align-items:center}
+.priority-info{min-width:0;display:flex;flex-direction:column;gap:6px}
+.priority-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap;line-height:1.35}
+.priority-details{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:var(--text2);font:600 12px Inter,sans-serif;line-height:1.6}
+.priority-details>span{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:7px;background:rgba(255,255,255,.035);border:1px solid var(--border2)}
+.cost-tag{padding:4px 8px!important;background:rgba(247,201,72,.055)!important;border-color:rgba(247,201,72,.15)!important}
+.analyser-btn,.analyser-card-btn{min-height:36px;padding:9px 10px;font-size:10px;letter-spacing:.35px;white-space:normal;line-height:1.35}
+.anl-body,.sim-body{padding:clamp(14px,3vw,24px)}
+.anl-section-title{font-size:12px;letter-spacing:1.35px;line-height:1.5;margin-bottom:12px}
+.anl-res-item,.sim-res-item{min-height:54px;padding:11px 13px;border-radius:12px}
+.anl-res-input,.sim-res-input{font-size:15px;min-height:28px}
+.anl-sim-title,.sim-unlocks-title{font-size:12px;letter-spacing:1.2px;line-height:1.5}
+.sim-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sim-stat-card{padding:13px;border-radius:12px;min-width:0}
+.sim-stat-label{font-size:10px;line-height:1.5;letter-spacing:.7px}
+.sim-stat-value{font-size:clamp(17px,4vw,22px);overflow-wrap:anywhere}
+.sim-stat-delta{font-size:12px;line-height:1.5}
+.anl-budget{padding:12px 14px;border-radius:12px;gap:9px}
+.anl-budget-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font:600 12px Inter,sans-serif;line-height:1.6}
+.anl-budget-row>span:last-child{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;color:var(--text2);font-weight:700}
+.anl-unlock-item,.sim-unlock-item{display:flex;align-items:center;gap:9px;padding:10px 12px;font-size:12px;line-height:1.5}
+@media(max-width:520px){.priority-item{gap:8px;padding:11px 9px}.priority-rank{font-size:12px}.priority-score{font-size:16px!important}.analyser-btn{font-size:9px;padding:8px 7px}.anl-sim-compare{gap:6px}.anl-sim-card{padding:10px 7px}.anl-sim-power{font-size:27px}.sim-compare-grid{gap:7px}.sim-card{padding:10px 7px}.sim-card-power{font-size:25px}.anl-res-row{gap:7px}.anl-res-item{padding:9px 8px;gap:5px}.anl-res-input::placeholder,.sim-res-input::placeholder{font-size:10px}}
 </style>
 </head>
 <body>
@@ -2715,9 +2743,9 @@ async function runSimulation() {
   if (brawler.power >= 11) {
     // Already max
     document.getElementById('simPowerBefore').textContent = 'PWR 11';
-    document.getElementById('simSubBefore').textContent = 'Déjà au maximum !';
+    document.getElementById('simSubBefore').textContent = t('alreadyMaxShort');
     document.getElementById('simPowerAfter').textContent = 'PWR 11 ⚡';
-    document.getElementById('simSubAfter').textContent = 'Hypercharge disponible';
+    document.getElementById('simSubAfter').textContent = t('hyperchargeAvailable');
     document.getElementById('simCostCoins').textContent = '0';
     document.getElementById('simCostPP').textContent = '0';
     document.getElementById('simRemainCoins').textContent = coins.toLocaleString();
@@ -2725,7 +2753,7 @@ async function runSimulation() {
     document.getElementById('simUnlocks').innerHTML = '';
     await updateLegacyStats(brawler, 11, 11);
     document.getElementById('simVerdict').className = 'sim-verdict max';
-    document.getElementById('simVerdict').textContent = '⚡ Ce brawler est déjà au niveau maximum ! Active son Hypercharge pour dominer.';
+    document.getElementById('simVerdict').textContent = t('alreadyMaxVerdict');
     document.getElementById('simComparison').classList.add('show');
     return;
   }
@@ -2744,7 +2772,7 @@ async function runSimulation() {
   // Unlocks
   const unlocks = getUnlocksAtLevel(brawler, brawler.power, targetLevel);
   const unlocksHTML = unlocks.length > 0
-    ? `<div class="sim-unlocks-title">🎁 DÉBLOCAGES</div>` +
+    ? `<div class="sim-unlocks-title">🎁 ${t('unlocksHeading')}</div>` +
       unlocks.map(u => `<div class="sim-unlock-item"><span style="color:${u.color}">${u.icon}</span><span>${u.text}</span></div>`).join('')
     : '';
   document.getElementById('simUnlocks').innerHTML = unlocksHTML;
@@ -2781,15 +2809,15 @@ async function runSimulation() {
 
   if (levelsGained === 0) {
     verdictEl.className = 'sim-verdict bad';
-    verdictEl.textContent = `❌ Budget insuffisant pour monter même d'un niveau. Il te manque ${(UPGRADE_COSTS[brawler.power]?.coins - coins).toLocaleString()} pièces et/ou ${(UPGRADE_COSTS[brawler.power]?.pp - pp).toLocaleString()} PP pour le prochain niveau.`;
+    verdictEl.textContent = `${t('insufficientBudget')} Il te manque ${(UPGRADE_COSTS[brawler.power]?.coins - coins).toLocaleString()} ${t('coins')} et/ou ${(UPGRADE_COSTS[brawler.power]?.pp - pp).toLocaleString()} PP.`;
   } else if (targetLevel === 11) {
     verdictEl.className = 'sim-verdict max';
-    verdictEl.textContent = `⚡ PARFAIT ! Tu peux maxer ${brawler.name} complètement (+${levelsGained} niveaux) ! Il te restera ${remainCoins.toLocaleString()} pièces et ${remainPP.toLocaleString()} PP pour d'autres upgrades.`;
+    verdictEl.textContent = `${t('perfectUpgrade')} ${brawler.name} (+${levelsGained} niveaux) ! Il te restera ${remainCoins.toLocaleString()} ${t('coins')} et ${remainPP.toLocaleString()} PP.`;
   } else if (levelsGained >= 3 && (tier === 'S' || tier === 'A')) {    verdictEl.className = 'sim-verdict good';
-    verdictEl.textContent = `✅ Excellent investissement ! +${levelsGained} niveaux sur un brawler Tier ${tier}. ${targetLevel >= 9 ? 'Les Star Powers seront débloqués !' : ''} Priorité haute recommandée.`;
+    verdictEl.textContent = `${t('excellentInvestment')} +${levelsGained} niveaux sur un Brawler Tier ${tier}. ${targetLevel >= 9 ? t('unlockSPLegacy')+' ! ' : ''}${t('highPriorityRecommended')}`;
   } else if (levelsGained >= 1) {
     verdictEl.className = 'sim-verdict warn';
-    verdictEl.textContent = `⚠️ Tu peux gagner +${levelsGained} niveau(x) (PWR ${brawler.power} → ${targetLevel}). ${targetLevel < 9 ? 'Économise pour atteindre le niveau 9 qui débloque les Star Powers.' : 'Bon progrès, continue !'}`;
+    verdictEl.textContent = `⚠️ +${levelsGained} niveau(x) (PWR ${brawler.power} → ${targetLevel}). ${targetLevel < 9 ? t('saveForSP') : t('keepGoing')}`;
   }
 
   document.getElementById('simComparison').classList.add('show');
@@ -2844,15 +2872,15 @@ function renderUnlockSelector(brawler) {
   const items = [];
 
   if(brawler.power >= 7) {
-    items.push({ label: `Gadget 1`, icon: '🔧', color:'#ff7043', owned: gads >= 1 });
-    items.push({ label: `Gadget 2`, icon: '🔧', color:'#ff7043', owned: gads >= 2 });
+    items.push({ label: `${t('gadget')} 1`, icon: icon('gadget','20px'), color:'#ff7043', owned: gads >= 1 });
+    items.push({ label: `${t('gadget')} 2`, icon: icon('gadget','20px'), color:'#ff7043', owned: gads >= 2 });
   }
   if(brawler.power >= 9) {
-    items.push({ label: `Star Power 1`, icon: '⭐', color:'#f7c948', owned: sps >= 1 });
-    items.push({ label: `Star Power 2`, icon: '⭐', color:'#f7c948', owned: sps >= 2 });
+    items.push({ label: `${t('starPower')} 1`, icon: icon('sp','20px'), color:'#f7c948', owned: sps >= 1 });
+    items.push({ label: `${t('starPower')} 2`, icon: icon('sp','20px'), color:'#f7c948', owned: sps >= 2 });
   }
   if(brawler.power === 11 && hcAvail) {
-    items.push({ label: `Hypercharge`, icon: '⚡', color:'#a78bfa', owned: hc });
+    items.push({ label: t('hyperchargeLabel'), icon: icon('hypercharge','20px'), color:'#a78bfa', owned: hc });
   }
 
   if(items.length === 0) {
@@ -2865,9 +2893,9 @@ function renderUnlockSelector(brawler) {
   empty.style.display = 'none';
   btns.innerHTML = items.map((item,i) => `
     <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:${item.owned?'rgba(74,222,128,0.1)':'var(--surface2)'};border:1px solid ${item.owned?'#4ade80':'var(--border2)'};border-radius:8px">
-      <span style="font-size:16px">${item.icon}</span>
-      <span style="flex:1;font-family:Orbitron,monospace;font-size:11px;color:${item.color}">${item.label}</span>
-      <span style="font-size:12px;font-weight:700;color:${item.owned?'#4ade80':'var(--text-muted)'}">${item.owned ? '✅ OWNED' : '⬜ NOT YET'}</span>
+      <span class="equipment-icon">${item.icon}</span>
+      <span style="flex:1;font-family:Inter,sans-serif;font-size:13px;font-weight:700;color:${item.color}">${item.label}</span>
+      <span style="font-size:11px;font-weight:800;color:${item.owned?'#4ade80':'var(--text-muted)'}">${item.owned ? '✓ '+t('ownedStatus') : '○ '+t('missingStatus')}</span>
     </div>`).join('');
 }
 
@@ -2947,7 +2975,7 @@ document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems',
     <div class="anl-body">
 
       <!-- Simulation Section -->
-      <div class="anl-section-title" style="margin-top:20px">⚡ BUDGET D'UPGRADE</div>
+      <div class="anl-section-title" style="margin-top:20px" data-i18n="upgradeBudget">⚡ BUDGET D'UPGRADE</div>
       <div class="anl-res-row">
         <div class="anl-res-item">
           <span class="anl-res-emoji"><img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.outerHTML='🪙'" style="width:20px;height:20px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="coins"></span>
@@ -3000,9 +3028,7 @@ document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems',
           <input type="number" class="sim-res-input" id="simPP" placeholder="Power Points" min="0">
         </div>
       </div>
-      <button class="sim-calc-btn" onclick="runSimulation()">
-        ⚡ SIMULER L'UPGRADE MAXIMUM
-      </button>
+      <button class="sim-calc-btn" id="simCalcButton" data-i18n="simulateMax" onclick="runSimulation()">⚡ SIMULER L'UPGRADE MAXIMUM</button>
 
       <!-- Results -->
       <div class="sim-comparison" id="simComparison">
