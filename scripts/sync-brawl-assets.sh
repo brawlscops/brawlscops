@@ -102,7 +102,18 @@ for name, url in parser.matches.items():
     data = urlopen(req, timeout=30).read()
     if not data.startswith((b"\\x89PNG", b"\\xff\\xd8", b"RIFF", b"GIF8", b"<svg")):
         raise SystemExit(f"Downloaded resource is not a recognized image: {name}")
-    ext = ".webp" if data.startswith(b"RIFF") and b"WEBP" in data[:16] else ".png"
+    if data.startswith(b"\\x89PNG"):
+        ext = ".png"
+    elif data.startswith(b"\\xff\\xd8"):
+        ext = ".jpg"
+    elif data.startswith(b"RIFF") and b"WEBP" in data[:16]:
+        ext = ".webp"
+    elif data.startswith(b"GIF8"):
+        ext = ".gif"
+    elif data.lstrip().startswith(b"<svg"):
+        ext = ".svg"
+    else:
+        raise SystemExit(f"Unknown image format for {name}")
     path = dest / (name + ext)
     path.write_bytes(data)
     if ext != ".png":
