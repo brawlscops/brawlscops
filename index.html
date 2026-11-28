@@ -2678,7 +2678,6 @@ function closeSimulator(e) {
   document.body.style.overflow = '';
 }
 
-async 
 async function updateLegacyStats(brawler, fromLevel, toLevel){
  const grid=document.getElementById('simStatsGrid');if(!grid)return;
  grid.innerHTML='<div class="sim-stat-card sim-stat-unavailable">'+t('statsLoading')+'</div>';
