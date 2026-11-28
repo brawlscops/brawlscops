@@ -2003,7 +2003,7 @@ const API_BASE = (typeof window.BRAWLSCOPS_API==='string') ? window.BRAWLSCOPS_A
   : (/(^|\.)onrender\.com$/.test(location.hostname) || ['localhost','127.0.0.1'].includes(location.hostname)) ? ''
   : 'https://brawlscops-vb8q.onrender.com';
 const BRAWLIFY_PROXY = API_BASE + '/img?url=';
-const FALLBACK_IMG = API_BASE + '/img?url=' + encodeURIComponent('https://cdn.brawlify.com/brawlers/borders/16000000.png');
+const FALLBACK_IMG = 'images/brawlers/borders/16000000.png';
 function getBrawlerImg(id) { return `images/brawlers/borderless/${id}.png`; }
 function getPlayerIconWithFallback(imgEl, iconId) {
   const urls = [
