@@ -1651,7 +1651,7 @@ button:disabled { cursor: wait; }
     <div class="resource-inputs">
       <div class="resource-input-item">
         <label class="resource-input-label">
-          <img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.remove()" style="width:22px;height:22px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="coins">
+          <img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.remove()" style="width:clamp(20px,2.4vw,28px);height:clamp(20px,2.4vw,28px);object-fit:contain" crossorigin="anonymous" loading="lazy" alt="coins">
           Pièces
         </label>
         <input type="number" class="resource-input-field" id="resCoins" placeholder="Ex: 5000" min="0">
@@ -1684,7 +1684,7 @@ button:disabled { cursor: wait; }
       <div style="font-size:10px;letter-spacing:2px;color:var(--text-muted);font-family:'Orbitron',monospace;margin-bottom:8px;">TON INVENTAIRE</div>
       <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
         <div style="display:flex;align-items:center;gap:6px;">
-          <img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.remove()" style="width:18px;height:18px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="coins">
+          <img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.remove()" style="width:clamp(18px,2vw,24px);height:clamp(18px,2vw,24px);object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="coins">
           <span id="summaryCoins" style="font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:var(--accent)">0</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
@@ -2212,9 +2212,8 @@ function renderDashboard(data) {
 }
 
 // ══════════════════════════════════════
-//  ICON HELPER — always emoji (reliable)
+//  ICON HELPER — official images only (no emoji fallback)
 // ══════════════════════════════════════
-const ICON_FALLBACK = { coins:'🪙', pp:'🔵', sp:'⭐', gadget:'🔧', gem:'💎', credits:'🎟️', hypercharge:'⚡' };
 const ICON_URL = {
   coins:       'https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w',
   pp:          'https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTU0LCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2MjQxIn0:supercell:8-ZWRxMziAJqycxYnJDeqPu7XHKhDegW_nxMdAfXjUA',
@@ -2989,7 +2988,7 @@ document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems',
       <div class="anl-section-title" style="margin-top:20px" data-i18n="upgradeBudget">⚡ BUDGET D'UPGRADE</div>
       <div class="anl-res-row">
         <div class="anl-res-item">
-          <span class="anl-res-emoji"><img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.remove()" style="width:20px;height:20px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="coins"></span>
+          <span class="anl-res-emoji"><img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.remove()" style="width:clamp(20px,2.2vw,26px);height:clamp(20px,2.2vw,26px);object-fit:contain" crossorigin="anonymous" loading="lazy" alt="coins"></span>
           <input type="number" class="anl-res-input" id="anlCoins" data-i18n-placeholder="coinsLabel" placeholder="Pièces" min="0">
         </div>
         <div class="anl-res-item">
