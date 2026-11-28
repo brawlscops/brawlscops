@@ -6,7 +6,7 @@ SOURCE_DIR="${RUNNER_TEMP:-/tmp}/brawlify-cdn-source"
 DEST="${ROOT}/images"
 
 rm -rf "$SOURCE_DIR"
-git clone --depth 1 https://github.com/Brawlify/CDN.git "$SOURCE_DIR"
+git clone --depth 1 https://github.com/DEV-DIBSTER/Brawlify-CDN.git "$SOURCE_DIR"
 
 mkdir -p "$DEST/brawlers" "$DEST/equipment" "$DEST/resources" "$DEST/ui"
 
