@@ -1,0 +1,46 @@
+name: Sync local Brawl Stars image library
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-brawl-assets.yml"
+      - "scripts/sync-brawl-assets.sh"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-brawl-assets
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout BrawlScops
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Install sync dependencies
+        run: sudo apt-get update && sudo apt-get install -y rsync file
+
+      - name: Download and organize image library
+        run: bash scripts/sync-brawl-assets.sh
+
+      - name: Commit local image library
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git status --short | grep -q .; then
+            git add images
+            git commit -m "chore(assets): sync local Brawl Stars image library"
+            git push origin main
+          else
+            echo "Image library is already up to date."
+          fi
