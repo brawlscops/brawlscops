@@ -41,6 +41,7 @@ jobs:
           if git status --short | grep -q .; then
             git add images
             git commit -m "chore(assets): sync local Brawl Stars image library"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
             git push origin HEAD:${GITHUB_REF_NAME}
           else
             echo "Image library is already up to date."
