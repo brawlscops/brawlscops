@@ -2600,7 +2600,7 @@ async function runAnlSimulation(){
   if(fill)fill.style.width=((n-from)/Math.max(1,to-from))*100+'%';
   if(n>from)await wait(230);
  }
- if(btn){btn.disabled=false;btn.textContent=old||t('simulate');}
+ if(btn){btn.disabled=false;btn.textContent=t('simulate');}
 }
 function closeAnl(e) {
   if (e && e.target !== document.getElementById('anlOverlay')) return;
@@ -3023,7 +3023,7 @@ document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems',
       <div style="font-size:11px;letter-spacing:2px;color:var(--text-muted);font-family:'Orbitron',monospace;margin-bottom:10px;">TON BUDGET ACTUEL</div>
       <div class="sim-resources">
         <div class="sim-res-item">
-          <span class="sim-res-label">${icon('coins','20px')}</span>
+          <span class="sim-res-label"><img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.outerHTML='🪙'" style="width:20px;height:20px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="coins"></span>
           <input type="number" class="sim-res-input" id="simCoins" data-i18n-placeholder="coinsLabel" placeholder="Pièces" min="0">
         </div>
         <div class="sim-res-item">
