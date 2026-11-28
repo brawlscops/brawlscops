@@ -1518,6 +1518,9 @@ button:disabled { cursor: wait; }
 .anl-budget-row>span:last-child{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;color:var(--text2);font-weight:700}
 .anl-unlock-item,.sim-unlock-item{display:flex;align-items:center;gap:9px;padding:10px 12px;font-size:12px;line-height:1.5}
 @media(max-width:520px){.priority-item{gap:8px;padding:11px 9px}.priority-rank{font-size:12px}.priority-score{font-size:16px!important}.analyser-btn{font-size:9px;padding:8px 7px}.anl-sim-compare{gap:6px}.anl-sim-card{padding:10px 7px}.anl-sim-power{font-size:27px}.sim-compare-grid{gap:7px}.sim-card{padding:10px 7px}.sim-card-power{font-size:25px}.anl-res-row{gap:7px}.anl-res-item{padding:9px 8px;gap:5px}.anl-res-input::placeholder,.sim-res-input::placeholder{font-size:10px}}
+
+.resource-cost-icon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:16px}
+.resource-cost-icon img{width:15px;height:15px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -1976,7 +1979,7 @@ function applyTranslations() {
   translateDynamicUi();
 }
 
-function translateDynamicUi(){const d=TRANSLATIONS[currentLang]||TRANSLATIONS.en;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(d[k])el.textContent=d[k];});}
+function translateDynamicUi(){const d=TRANSLATIONS[currentLang]||TRANSLATIONS.en;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(d[k])el.textContent=d[k];});document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{const k=el.getAttribute('data-i18n-placeholder');if(d[k])el.setAttribute('placeholder',d[k]);});}
 function setLang(lang) {
   if(!['fr','en','es'].includes(lang)) lang = 'fr';
   currentLang = lang;
@@ -2258,9 +2261,9 @@ function renderPriorities(brawlers) {
         const afColor = af==='ok'?'#4ade80':af==='warn'?'var(--accent)':'#ff6b7a';
         const afText = af==='ok'?'✓ Budget OK':af==='warn'?'⚠ Partiel':af==='no'?'✗ Insuffisant':'';
         details += `<span class="cost-tag">
-            <span class="detail-label coin-label">PCS</span><span class="cost-coins">${cost.coins.toLocaleString()}</span>
+            <span class="resource-cost-icon">${icon('coins','15px')}</span><span class="cost-coins">${cost.coins.toLocaleString()}</span>
             <span style="opacity:0.5">·</span>
-            <span class="detail-label pp-label">PP</span><span class="cost-pp">${cost.pp.toLocaleString()}</span>
+            <span class="resource-cost-icon">${icon('pp','15px')}</span><span class="cost-pp">${cost.pp.toLocaleString()}</span>
             ${afText?`<span style="color:${afColor};font-size:10px;font-weight:700;margin-left:2px">${afText}</span>`:''}
           </span>`;
       }
@@ -2581,8 +2584,8 @@ async function runAnlSimulation(){
  '<div class="sim-stat-grid">'+statMarkup+'</div>'+
  (exact?'<div style="font:11px Inter,sans-serif;color:var(--text-muted);line-height:1.45;margin-bottom:10px">'+t('statsSource')+'</div>':'')+
  (unlocked.length?'<div class="anl-unlocks">'+unlocked.map(x=>'<div class="anl-unlock-item">'+esc(x)+'</div>').join('')+'</div>':'')+
- '<div class="anl-budget"><div class="anl-budget-row"><span>'+t('spent')+'</span><span>'+spentC.toLocaleString()+' 🪙 · '+spentP.toLocaleString()+' PP</span></div><div class="anl-budget-row"><span>'+t('remaining')+'</span><span>'+rcn.toLocaleString()+' 🪙 · '+rpn.toLocaleString()+' PP</span></div>'+
- (extras.length?'<div class="anl-budget-row"><span>'+t('equipment')+'</span><span>'+extras.map(e=>esc(e.label)+' +'+e.coins.toLocaleString()+' 🪙').join(' · ')+'</span></div>':'')+'</div>'+
+ '<div class="anl-budget"><div class="anl-budget-row"><span>'+t('spent')+'</span><span>'+icon('coins','16px')+' '+spentC.toLocaleString()+' · '+icon('pp','16px')+' '+spentP.toLocaleString()+'</span></div><div class="anl-budget-row"><span>'+t('remaining')+'</span><span>'+icon('coins','16px')+' '+rcn.toLocaleString()+' · '+icon('pp','16px')+' '+rpn.toLocaleString()+'</span></div>'+
+ (extras.length?'<div class="anl-budget-row"><span>'+t('equipment')+'</span><span>'+extras.map(e=>esc(e.label)+' +'+e.coins.toLocaleString()+' '+icon('coins','15px')).join(' · ')+'</span></div>':'')+'</div>'+
  '<div class="anl-sim-verdict '+(to===from?'bad':to===11?'max':'good')+'">'+esc(verdict)+'</div>';
  out.style.display='block';out.classList.remove('anl-sim-result-animated');void out.offsetWidth;out.classList.add('anl-sim-result-animated');
  const fill=document.getElementById('simLevelFill'),lvl=document.getElementById('simAnimatedLevel');
@@ -2979,11 +2982,11 @@ document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems',
       <div class="anl-res-row">
         <div class="anl-res-item">
           <span class="anl-res-emoji"><img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.outerHTML='🪙'" style="width:20px;height:20px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="coins"></span>
-          <input type="number" class="anl-res-input" id="anlCoins" placeholder="Pièces" min="0">
+          <input type="number" class="anl-res-input" id="anlCoins" data-i18n-placeholder="coinsLabel" placeholder="Pièces" min="0">
         </div>
         <div class="anl-res-item">
           <span class="anl-res-emoji"><img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTU0LCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2MjQxIn0:supercell:8-ZWRxMziAJqycxYnJDeqPu7XHKhDegW_nxMdAfXjUA" onerror="this.outerHTML='🔵'" style="width:20px;height:20px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="pp"></span>
-          <input type="number" class="anl-res-input" id="anlPP" placeholder="Power Points" min="0">
+          <input type="number" class="anl-res-input" id="anlPP" data-i18n-placeholder="ppLabel" placeholder="Power Points" min="0">
         </div>
       </div>
       <button class="anl-sim-btn" id="anlSimButton" data-i18n="simulate" onclick="runAnlSimulation()">⚡ SIMULATE MAX UPGRADE</button>
@@ -3020,12 +3023,12 @@ document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems',
       <div style="font-size:11px;letter-spacing:2px;color:var(--text-muted);font-family:'Orbitron',monospace;margin-bottom:10px;">TON BUDGET ACTUEL</div>
       <div class="sim-resources">
         <div class="sim-res-item">
-          <span class="sim-res-label">💰</span>
-          <input type="number" class="sim-res-input" id="simCoins" placeholder="Pièces" min="0">
+          <span class="sim-res-label">${icon('coins','20px')}</span>
+          <input type="number" class="sim-res-input" id="simCoins" data-i18n-placeholder="coinsLabel" placeholder="Pièces" min="0">
         </div>
         <div class="sim-res-item">
           <span class="sim-res-label"><img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTU0LCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2MjQxIn0:supercell:8-ZWRxMziAJqycxYnJDeqPu7XHKhDegW_nxMdAfXjUA" onerror="this.outerHTML='🔵'" style="width:18px;height:18px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="pp"></span>
-          <input type="number" class="sim-res-input" id="simPP" placeholder="Power Points" min="0">
+          <input type="number" class="sim-res-input" id="simPP" data-i18n-placeholder="ppLabel" placeholder="Power Points" min="0">
         </div>
       </div>
       <button class="sim-calc-btn" id="simCalcButton" data-i18n="simulateMax" onclick="runSimulation()">⚡ SIMULER L'UPGRADE MAXIMUM</button>
