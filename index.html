@@ -297,8 +297,7 @@ header {
   background: var(--surface2); border-radius: 10px; padding: 14px;
   border: 1px solid var(--border2);
 }
-.tuto-card-title {
-  font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
+.tuto-card-title {  font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
   color: var(--accent3); letter-spacing: 1px; margin-bottom: 8px;
   display: flex; align-items: center; gap: 6px;
 }
@@ -597,8 +596,7 @@ header {
 
 /* HC badges */
 .hc-badge {
-  position: absolute; top: 7px; left: 7px;
-  background: linear-gradient(135deg, #a78bfa, #7c3aed);
+  position: absolute; top: 7px; left: 7px;  background: linear-gradient(135deg, #a78bfa, #7c3aed);
   color: #fff; font-size: 8px; font-weight: 800;
   font-family: 'Orbitron', monospace; padding: 2px 5px; border-radius: 4px;
   letter-spacing: 0.5px; box-shadow: 0 0 8px rgba(167,139,250,0.5); z-index: 2;
@@ -897,8 +895,7 @@ header {
   font-family: 'Inter', sans-serif;
   font-size: 13px;
   line-height: 1.75;
-  color: var(--text2);
-  white-space: pre-wrap;
+  color: var(--text2);  white-space: pre-wrap;
   min-height: 60px;
 }
 
@@ -1197,8 +1194,7 @@ footer {
 }
 
 .sim-res-label {
-  font-size: 11px;
-  color: var(--text-muted);
+  font-size: 11px;  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 1px;
   font-family: 'Inter', sans-serif;
@@ -1497,8 +1493,7 @@ footer {
 /* ── HC ICON BADGES ── */
 .hc-status {
   display: inline-flex;
-  align-items: center;
-  gap: 3px;
+  align-items: center;  gap: 3px;
   font-size: 9px;
   font-family: 'Orbitron', monospace;
   font-weight: 700;
@@ -1524,7 +1519,41 @@ footer {
   border-color: rgba(255,107,53,0.4);
   background: linear-gradient(135deg, var(--surface), rgba(255,107,53,0.06));
 }
-.brawler-card.low-trophy .brawler-card-name { color: var(--accent2); }</style>
+.brawler-card.low-trophy .brawler-card-name { color: var(--accent2); }
+/* ── BRAWLSCOPS UX / ACCESSIBILITY POLISH ── */
+:focus-visible { outline: 2px solid var(--accent3); outline-offset: 3px; }
+button, input { -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: wait; }
+.status-msg { line-height: 1.5; overflow-wrap: anywhere; }
+.tag-input { min-width: 0; }
+.priority-item, .brawler-card, .meta-brawler-chip { min-width: 0; }
+@media (max-width: 760px) {
+  .container { padding-left: 14px; padding-right: 14px; }
+  .header-inner { gap: 10px; }
+  .logo-icon { width: 40px; height: 40px; }
+  .logo-name { font-size: 16px; }
+  .search-zone { padding-top: 36px; }
+  .priority-item { align-items: flex-start; }
+  .priority-info { min-width: 0; overflow-wrap: anywhere; }
+  .priority-details { flex-wrap: wrap; }
+  .resource-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .anl-modal, .sim-modal { width: min(100%, 620px); max-height: calc(100dvh - 24px); overflow-y: auto; }
+}
+@media (max-width: 420px) {
+  .header-right { gap: 3px; }
+  .lang-btn { padding: 5px 7px; }
+  .config-btn { padding: 5px 8px; }
+  .search-headline { font-size: clamp(24px, 8vw, 34px); }
+  .search-bar { gap: 8px; }
+  .search-btn { width: 100%; }
+  .brawler-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .priority-item { gap: 7px; padding: 9px; }
+  .brawler-img-small { width: 42px; height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
 </head>
 <body>
 
@@ -1562,13 +1591,13 @@ footer {
     </div>
     <p class="search-sub" data-i18n="heroSub">Entre ton tag pour obtenir ton plan d&apos;upgrade personnalisé.</p>
     <div class="search-bar">
-      <input type="text" class="tag-input" id="tagInput" placeholder="#TON TAG" maxlength="12"
+      <input type="text" class="tag-input" id="tagInput" placeholder="#TON TAG" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Tag du joueur Brawl Stars"
              onkeydown="if(event.key==='Enter')fetchPlayer()" />
       <button class="search-btn" onclick="fetchPlayer()" id="searchBtn">
         <span data-i18n="analyze">ANALYSER</span>
       </button>
     </div>
-    <div class="status-msg" id="statusMsg"></div>
+    <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
     <div id="savedTagArea" style="text-align:center;display:none;margin-top:8px">
       <div style="font-size:10px;color:var(--text-muted);font-family:Orbitron,monospace;letter-spacing:1px;margin-bottom:6px">RECENT TAGS</div>
       <div id="savedTagsList" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div>
@@ -1797,8 +1826,7 @@ footer {
   </div>
 </div>
 
-<!-- AI MODAL -->
-<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+<!-- AI MODAL --><div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
   <div class="modal">
     <div class="modal-header">
       <img class="modal-brawler-img" id="modalImg" src="" alt="">
@@ -2049,7 +2077,10 @@ function applyTranslations() {
 }
 
 function setLang(lang) {
+  if(!['fr','en','es'].includes(lang)) lang = 'fr';
   currentLang = lang;
+  document.documentElement.lang = lang;
+  try { localStorage.setItem('brawlscops_lang', lang); } catch(e) {}
   ['fr','en','es'].forEach(l => {
     const btn = document.getElementById('langBtn'+l.charAt(0).toUpperCase()+l.slice(1));
     if(btn) btn.classList.toggle('active', l===lang);
@@ -2098,7 +2129,6 @@ function getBrawlerTier(name,id) {
 }
 
 function getTierScore(tier) { return {S:500,A:400,B:300,C:200,D:100}[tier]||200; }
-
 // Rôle = classe Brawlify (Tank, Marksman, Controller…)
 function getBrawlerRole(name,id) {
   const c = lookupBrawler(name,id);
@@ -2133,9 +2163,8 @@ function getPowerBarClass(b, hasHC) {
 }
 
 function hasHypercharge(b) {
-  return b.hypercharge===true || (Array.isArray(b.hyperCharges)&&b.hyperCharges.length>0) ||
-    (b.gears&&b.gears.some(g=>g.name&&g.name.toLowerCase().includes('hyper'))) ||
-    (b.mastery&&b.mastery>=10000);
+  // Ne pas déduire une Hypercharge à partir de la maîtrise ou d'un équipement sans preuve API.
+  return b.hypercharge===true || (Array.isArray(b.hyperCharges) && b.hyperCharges.length>0);
 }
 
 
@@ -2171,10 +2200,8 @@ async function fetchPlayer() {
     applyMeta(payload);
     data = payload.player;
   } catch(e) {
-    showLoader(false);
-    document.getElementById('searchBtn').disabled=false;
-    showStatus(`❌ FETCH ERROR: ${e.message}`, 'error');
-    return;
+    // Une panne réseau ne doit pas empêcher la consultation du dernier profil sauvegardé.
+    data = null;
   }
 
   showLoader(false);
@@ -2397,8 +2424,7 @@ function renderBrawlers(brawlers) {
     return `<div class="brawler-card tier-${tier} rarity-${rarity}${hc?' has-hc':''}${isLowTrophy?' low-trophy':''}" onclick="openModal(decodeB('${bData}'))">
       ${isLowTrophy?`<span class="low-trophy-badge">${lowTLabel}</span>`:''}
       <span class="tier-badge tier-${tier}" style="position:absolute;top:7px;right:7px;font-size:9px;padding:1px 5px">${tier}</span>
-      <img class="brawler-card-img" crossorigin="anonymous" src="${getBrawlerImg(b.id)}" alt="${b.name}"
-           onerror="this.src=FALLBACK_IMG">
+      <img class="brawler-card-img" crossorigin="anonymous" src="${getBrawlerImg(b.id)}" alt="${b.name}"           onerror="this.src=FALLBACK_IMG">
       <div class="brawler-card-name">${b.name}</div>
       <div style="text-align:center;margin-bottom:3px"><span class="rarity-badge rarity-${rarity}">${getRarityLabel(rarity)}</span></div>
       <div class="power-bar"><div class="power-fill ${getPowerBarClass(b,hc)}" style="width:${pct}%"></div></div>
@@ -2697,8 +2723,7 @@ function runAnlSimulation() {
   const levelsGained = targetLevel - brawler.power;
   const tier = getBrawlerTier(brawler.name,brawler.id);
 
-  // Unlocks
-  const unlocks = [];
+  // Unlocks  const unlocks = [];
   if (brawler.power < 7 && targetLevel >= 7) unlocks.push('🔧 Gadgets débloqués !');
   if (brawler.power < 9 && targetLevel >= 9) unlocks.push('⭐ Star Powers débloqués !');
   if (targetLevel === 11) unlocks.push('⚡ Niveau MAX — Hypercharge possible !');
@@ -2997,8 +3022,7 @@ function renderTagChips() {
 
 function loadTag(tag) {
   document.getElementById('tagInput').value = tag;
-  fetchPlayer();
-}
+  fetchPlayer();}
 
 // ══════════════════════════════════════
 //  UNLOCK SELECTOR IN ANALYSER
@@ -3049,7 +3073,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 
 // INIT — anglais par défaut
-setLang('en');
+setLang(localStorage.getItem('brawlscops_lang') || currentLang);
 renderTagChips();
 
 // backward compat: migrate old saved_tag to history
