@@ -459,6 +459,7 @@ header {
   font-family: 'Orbitron', monospace; letter-spacing: 0.5px;
   padding: 1px 5px; border-radius: 3px; text-transform: uppercase;
 }
+ .rarity-unknown     { background: rgba(148,163,184,0.08); color: var(--text-muted); border: 1px solid var(--border2); }
 .rarity-common     { background: rgba(148,163,184,0.15); color: #94a3b8; border: 1px solid rgba(148,163,184,0.3); }
 .rarity-rare       { background: rgba(74,222,128,0.12); color: #4ade80; border: 1px solid rgba(74,222,128,0.3); }
 .rarity-super-rare { background: rgba(56,189,248,0.12); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); }
@@ -669,14 +670,6 @@ header {
   font-size: 11px; font-family: 'Orbitron', monospace;
   color: var(--accent3); letter-spacing: 2px; margin-bottom: 14px;
 }
-.groq-dot {
-  width: 7px; height: 7px; border-radius: 50%; background: #ff5733;
-  animation: pulse 1.4s ease-in-out infinite; display: inline-block;
-}
-.ai-response {
-  font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.75;
-  color: var(--text2); white-space: pre-wrap; min-height: 80px;
-}
 .ai-loading { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 13px; }
 
 /* ══════════════════════════════════════
@@ -703,54 +696,6 @@ header {
   color: var(--text2); white-space: nowrap; z-index: 100;
   pointer-events: none; font-family: 'Inter', sans-serif;
 }
-
-/* ══════════════════════════════════════
-   CONFIG PANEL
-══════════════════════════════════════ */
-.config-overlay {
-  position: fixed; inset: 0; z-index: 1000;
-  background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
-  display: none; align-items: center; justify-content: center; padding: 20px;
-}
-.config-overlay.open { display: flex; }
-.config-panel {
-  background: var(--surface); border: 1px solid var(--border2);
-  border-radius: 14px; padding: 24px; width: 100%; max-width: 460px;
-  box-shadow: 0 0 50px rgba(41,212,255,0.12);
-}
-.config-title { font-family: 'Orbitron', monospace; font-size: 14px; font-weight: 700; color: var(--accent3); letter-spacing: 2px; margin-bottom: 8px; }
-.config-desc { font-size: 12px; color: var(--text-muted); font-family: 'Inter', sans-serif; margin-bottom: 18px; line-height: 1.5; }
-.config-desc a { color: var(--accent3); text-decoration: none; }
-.config-label { font-size: 11px; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; }
-.config-input {
-  width: 100%; padding: 10px 14px;
-  background: var(--surface2); border: 1px solid var(--border2);
-  border-radius: 9px; color: var(--text); font-family: 'Inter', sans-serif;
-  font-size: 13px; outline: none; margin-bottom: 14px; transition: all 0.2s;
-}
-.config-input:focus { border-color: var(--accent3); box-shadow: 0 0 0 2px rgba(41,212,255,0.12); }
-.config-actions { display: flex; gap: 8px; }
-.config-save {
-  flex: 1; padding: 10px;
-  background: linear-gradient(135deg, var(--accent3), #0080aa);
-  border: none; border-radius: 9px; color: #000;
-  font-family: 'Orbitron', monospace; font-weight: 700; font-size: 11px;
-  letter-spacing: 1px; cursor: pointer; transition: all 0.2s;
-}
-.config-save:hover { transform: translateY(-1px); }
-.config-cancel {
-  padding: 10px 18px; background: transparent;
-  border: 1px solid var(--border2); border-radius: 9px;
-  color: var(--text-muted); font-family: 'Rajdhani', sans-serif;
-  font-weight: 600; cursor: pointer; transition: all 0.2s;
-}
-.config-cancel:hover { border-color: var(--text-muted); color: var(--text); }
-.config-status {
-  font-size: 12px; margin-top: 10px; padding: 8px 12px;
-  border-radius: 7px; display: none; font-family: 'Inter', sans-serif;
-}
-.config-status.ok { background: rgba(74,222,128,0.1); color: #4ade80; border: 1px solid rgba(74,222,128,0.2); display: block; }
-.config-status.err { background: rgba(255,71,87,0.1); color: #ff6b7a; border: 1px solid rgba(255,71,87,0.2); display: block; }
 
 /* ══════════════════════════════════════
    DOT INDICATORS (SP / Gadget) — no broken img
@@ -887,13 +832,6 @@ header {
   gap: 6px;
 }
 
-.anl-ai-text {
-  font-family: 'Inter', sans-serif;
-  font-size: 13px;
-  line-height: 1.75;
-  color: var(--text2);  white-space: pre-wrap;
-  min-height: 60px;
-}
 .anl-res-row {
   display: grid;  grid-template-columns: 1fr 1fr;
   gap: 10px;
@@ -1572,7 +1510,7 @@ button:disabled { cursor: wait; }
           <button class="lang-btn" id="langBtnEn" onclick="setLang('en')">EN</button>
           <button class="lang-btn" id="langBtnEs" onclick="setLang('es')">ES</button>
         </div>
-        <button class="config-btn" id="configBtn" onclick="openConfig()" title="API Config">⚙️</button>
+        
       </div>
     </div>
   </div>
@@ -1627,19 +1565,19 @@ button:disabled { cursor: wait; }
         <div class="tuto-card-title">💰 RESSOURCES</div>
         <div class="tuto-legend">
           <div class="tuto-legend-item">
-            <img class="tuto-icon" crossorigin="anonymous" src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FCoins.png" onerror="this.outerHTML='🪙'" alt="coins" loading="lazy">
+            <img class="tuto-icon" crossorigin="anonymous" src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.outerHTML='🪙'" alt="coins" loading="lazy">
             <span><strong style="color:var(--accent)">Pièces</strong> — pour upgrader les niveaux</span>
           </div>
           <div class="tuto-legend-item">
-            <img class="tuto-icon" crossorigin="anonymous" src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FPowerPoints.png" onerror="this.outerHTML='🔵'" alt="pp" loading="lazy">
+            <img class="tuto-icon" crossorigin="anonymous" src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTU0LCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2MjQxIn0:supercell:8-ZWRxMziAJqycxYnJDeqPu7XHKhDegW_nxMdAfXjUA" onerror="this.outerHTML='🔵'" alt="pp" loading="lazy">
             <span><strong style="color:var(--accent3)">Power Points</strong> — collectés en jeu</span>
           </div>
           <div class="tuto-legend-item">
-            <img class="tuto-icon" crossorigin="anonymous" src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FStarPower.png" onerror="this.outerHTML='⭐'" alt="sp" loading="lazy">
+            <img class="tuto-icon" crossorigin="anonymous" src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6NDgxOTIsInNjb3BlIjoiYXNzZXQ6dmlldyIsInRpbWVzdGFtcCI6IjE3NzY0MTYzNjIifQ:supercell:pEW2dRV1nUGWYV0EdMMljCPNMZrVcUp3wYOqM8LLCtk" onerror="this.outerHTML='⭐'" alt="sp" loading="lazy">
             <span><strong style="color:var(--accent)">Star Power</strong> — débloqué niv. 9+</span>
           </div>
           <div class="tuto-legend-item">
-            <img class="tuto-icon" crossorigin="anonymous" src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FGadget.png" onerror="this.outerHTML='🔧'" alt="gad" loading="lazy">
+            <img class="tuto-icon" crossorigin="anonymous" src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6NDgzMDEsInNjb3BlIjoiYXNzZXQ6dmlldyIsInRpbWVzdGFtcCI6IjE3NzY0MTYzOTQifQ:supercell:LFZ11fAblv13-OU7LIhMn4cEIeMmz0PkvU3BHVwJkJo" onerror="this.outerHTML='🔧'" alt="gad" loading="lazy">
             <span><strong style="color:var(--accent2)">Gadget</strong> — objet actif en combat</span>
           </div>
         </div>
@@ -1653,10 +1591,10 @@ button:disabled { cursor: wait; }
         </div>
       </div>
       <div class="tuto-card">
-        <div class="tuto-card-title">🤖 ANALYSE IA</div>
-        <p>Clique sur n&apos;importe quel brawler pour une analyse Groq AI personnalisée : forces, faiblesses, meilleurs modes et quoi upgrader en premier.</p>
+        <div class="tuto-card-title">⚡ SIMULATEUR D&apos;UPGRADE</div>
+        <p>Ouvre un Brawler pour simuler sa progression avec ton inventaire réel. Les recommandations de priorité restent verrouillées tant que tes pièces et Power Points ne sont pas renseignés.</p>
         <div class="tuto-legend" style="margin-top:8px">
-          <div class="tuto-legend-item"><span class="hc-inline" style="flex-shrink:0">⚡ HC</span><span>Hypercharge débloqué</span></div>
+          <div class="tuto-legend-item"><span class="hc-inline" style="flex-shrink:0">⚡ HC</span><span>Hypercharge débloquée</span></div>
           <div class="tuto-legend-item"><span class="hc-unlock-badge" style="position:static;font-size:8px">🔓 HC?</span><span>P11 sans HC encore</span></div>
         </div>
       </div>
@@ -1667,36 +1605,36 @@ button:disabled { cursor: wait; }
   <div class="resource-panel" id="resourcePanel">
     <div class="resource-panel-title">
       💰 MES RESSOURCES
-      <span style="font-size:10px;color:var(--text-muted);font-family:'Inter',sans-serif;font-weight:400;margin-left:8px;letter-spacing:0">— Entre tes ressources manuellement</span>
+      <span style="font-size:10px;color:var(--text-muted);font-family:'Inter',sans-serif;font-weight:400;margin-left:8px;letter-spacing:0">— obligatoires pour calculer tes priorités</span>
     </div>
     <div style="background:rgba(41,212,255,0.06);border:1px solid rgba(41,212,255,0.15);border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:11px;color:var(--text-muted);font-family:'Inter',sans-serif;line-height:1.4;">
-      ℹ️ <strong style="color:var(--accent3)">Note :</strong> L'API Brawl Stars ne transmet pas les ressources. Entre tes pièces et PP depuis le jeu. Elles seront sauvegardées automatiquement.
+      ℹ️ <strong style="color:var(--accent3)">Important :</strong> L'API Brawl Stars ne transmet pas ton inventaire. Renseigne tes pièces et tes Power Points (0 accepté) : BrawlScops ne proposera aucune priorité d'upgrade avant cette étape. Tes valeurs sont sauvegardées automatiquement.
     </div>
     <div class="resource-inputs">
       <div class="resource-input-item">
         <label class="resource-input-label">
-          <img src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FCoins.png" onerror="this.outerHTML='🪙'" style="width:22px;height:22px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="coins">
+          <img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.outerHTML='🪙'" style="width:22px;height:22px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="coins">
           Pièces
         </label>
         <input type="number" class="resource-input-field" id="resCoins" placeholder="Ex: 5000" min="0">
       </div>
       <div class="resource-input-item">
         <label class="resource-input-label">
-          <img src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FPowerPoints.png" onerror="this.outerHTML='🔵'" style="width:22px;height:22px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="pp">
+          <img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTU0LCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2MjQxIn0:supercell:8-ZWRxMziAJqycxYnJDeqPu7XHKhDegW_nxMdAfXjUA" onerror="this.outerHTML='🔵'" style="width:22px;height:22px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="pp">
           Power Points
         </label>
         <input type="number" class="resource-input-field" id="resPP" placeholder="Ex: 2000" min="0">
       </div>
       <div class="resource-input-item">
         <label class="resource-input-label">
-          <img src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FGems.png" onerror="this.outerHTML='💎'" style="width:22px;height:22px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="gems">
+          <img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6NDc5MDksInNjb3BlIjoiYXNzZXQ6dmlldyIsInRpbWVzdGFtcCI6IjE3NzY0MTY0MjMifQ:supercell:mVCPJiBWs01xIO3JOkUb2YCEHln9wvtzgioDjfcokeg" onerror="this.outerHTML='💎'" style="width:22px;height:22px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="gems">
           Gemmes
         </label>
         <input type="number" class="resource-input-field" id="resGems" placeholder="Ex: 150" min="0">
       </div>
       <div class="resource-input-item">
         <label class="resource-input-label">
-          <img src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FCredits.png" onerror="this.outerHTML='🎟️'" style="width:22px;height:22px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="credits">
+          <img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6NDg4MjksInNjb3BlIjoiYXNzZXQ6dmlldyIsInRpbWVzdGFtcCI6IjE3NzY0MTY0NTMifQ:supercell:kNSB11vnuQMxq4Kvf5t7vPUx1-d33bMNhGzfRt00IvY" onerror="this.outerHTML='🎟️'" style="width:22px;height:22px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="credits">
           Crédits
         </label>
         <input type="number" class="resource-input-field" id="resCredits" placeholder="Ex: 300" min="0">
@@ -1708,19 +1646,19 @@ button:disabled { cursor: wait; }
       <div style="font-size:10px;letter-spacing:2px;color:var(--text-muted);font-family:'Orbitron',monospace;margin-bottom:8px;">TON INVENTAIRE</div>
       <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;">
         <div style="display:flex;align-items:center;gap:6px;">
-          <img src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FCoins.png" onerror="this.outerHTML='🪙'" style="width:18px;height:18px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="coins">
+          <img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.outerHTML='🪙'" style="width:18px;height:18px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="coins">
           <span id="summaryCoins" style="font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:var(--accent)">0</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
-          <img src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FPowerPoints.png" onerror="this.outerHTML='🔵'" style="width:18px;height:18px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="pp">
+          <img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTU0LCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2MjQxIn0:supercell:8-ZWRxMziAJqycxYnJDeqPu7XHKhDegW_nxMdAfXjUA" onerror="this.outerHTML='🔵'" style="width:18px;height:18px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="pp">
           <span id="summaryPP" style="font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:var(--accent3)">0</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
-          <img src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FGems.png" onerror="this.outerHTML='💎'" style="width:18px;height:18px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="gems">
+          <img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6NDc5MDksInNjb3BlIjoiYXNzZXQ6dmlldyIsInRpbWVzdGFtcCI6IjE3NzY0MTY0MjMifQ:supercell:mVCPJiBWs01xIO3JOkUb2YCEHln9wvtzgioDjfcokeg" onerror="this.outerHTML='💎'" style="width:18px;height:18px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="gems">
           <span id="summaryGems" style="font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:#a78bfa">0</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
-          <img src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FCredits.png" onerror="this.outerHTML='🎟️'" style="width:18px;height:18px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="credits">
+          <img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6NDg4MjksInNjb3BlIjoiYXNzZXQ6dmlldyIsInRpbWVzdGFtcCI6IjE3NzY0MTY0NTMifQ:supercell:kNSB11vnuQMxq4Kvf5t7vPUx1-d33bMNhGzfRt00IvY" onerror="this.outerHTML='🎟️'" style="width:18px;height:18px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="credits">
           <span id="summaryCredits" style="font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:#ff7043">0</span>
         </div>
       </div>
@@ -1808,58 +1746,9 @@ button:disabled { cursor: wait; }
   </div>
 </div>
 
-<!-- CONFIG OVERLAY -->
-<div class="config-overlay" id="configOverlay">
-  <div class="config-panel">
-    <div class="config-title" data-i18n="configTitle">API CONFIGURATION</div>
-    <p class="config-desc" data-i18n="configDesc">
-      Enter your Groq API key to enable AI analysis.<br>
-      <a href="https://console.groq.com/keys" target="_blank">console.groq.com</a><br>
-      <span style="color:var(--accent2);font-size:10px">⚠️ Key saved locally in your browser.</span>
-    </p>
-    <div class="config-label" data-i18n="configLabel">GROQ API KEY (gsk_...)</div>
-    <input type="password" class="config-input" id="claudeKeyInput" placeholder="gsk_..." />
-    <div class="config-actions">
-      <button class="config-save" onclick="saveConfig()" data-i18n="saveBtn">SAVE</button>
-      <button class="config-cancel" onclick="closeConfig()" data-i18n="cancelBtn">CANCEL</button>
-    </div>
-    <div class="config-status" id="configStatus"></div>
-  </div>
-</div>
-
-<!-- AI MODAL --><div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
-  <div class="modal">
-    <div class="modal-header">
-      <img class="modal-brawler-img" id="modalImg" src="" alt="">
-      <div>
-        <div class="modal-title" id="modalTitle">—</div>
-        <div style="margin-top:5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <span class="tier-badge" id="modalTier">—</span>
-          <span style="font-size:12px;color:var(--text-muted)" id="modalLevel">—</span>
-          <span class="hc-inline" id="modalHC" style="display:none">⚡ HYPERCHARGE</span>
-        </div>
-      </div>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="ai-label">
-        <div class="groq-dot"></div>
-        <span style="color:#ff5733;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px">GROQ AI</span>
-        <span style="color:var(--text-muted);font-size:9px;font-family:'Inter',sans-serif">· llama-3.3-70b</span>
-      </div>
-      <div class="ai-response" id="aiResponse">
-        <div class="ai-loading">
-          <div class="spinner" style="width:18px;height:18px;border-width:2px;margin:0;flex-shrink:0"></div>
-          <span data-i18n="aiLoading">Analyse en cours...</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <footer>
   <div>BRAWLSCOPS — Non affilié à Supercell. Images &copy; Brawlify CDN / Supercell Fan Content Policy.</div>
-  <div style="margin-top:5px;color:var(--text-muted)">Powered by Brawl Stars Official API + Groq AI (llama-3.3-70b)</div>
+  <div style="margin-top:5px;color:var(--text-muted)">Powered by Brawl Stars Official API</div>
   <div style="margin-top:8px;font-family:Orbitron,monospace;font-size:12px;letter-spacing:3px;color:var(--accent);text-shadow:0 0 12px rgba(247,201,72,0.4)">⚡ BRAWLSCOPS — FAIT PAR <span style="color:var(--accent2)">FLAZEOX</span></div>
   <div style="margin-top:10px">
     <a href="https://youtube.com/@flaneox?si=bQLZWBoI4q6HcL36" target="_blank" rel="noopener"
@@ -1891,29 +1780,18 @@ const TRANSLATIONS = {
     upgradeOrder: "ORDRE D'UPGRADE",
     yourBrawlers: "TES BRAWLERS",
     metaApril: "MÉTA ACTUELLE",
-    aiAnalysis: "ANALYSE GROQ AI",
-    aiLoading: "Analyse en cours...",
     errNoTag: "Entre d'abord ton tag de joueur !",
     errNotFound: "Joueur introuvable. Vérifie ton tag (ex: #ABC123)",
     errApi: "Erreur API. Réessaie dans quelques secondes.",
     powerLevel: "Puissance", maxCost: "Coût pour max", coins: "pièces", pp: "PP",
     owned: "Possédé ✓", notOwned: "Non possédé", stars: "Star Powers", gadgets: "Gadgets",
-    clickForAI: "Clique pour l'analyse IA", score: "Score",
-    analyseBtn: "ANALYSER",
     sortBy: "TRIER PAR",
     sortTrophies: "Trophées", sortClass: "Classe", sortRarity: "Rareté",
     sortPower: "Niveau", sortName: "Nom",
     calcBtn: "CALCULER CE QUE JE PEUX MAXER",
-    saveBtn: "SAUVEGARDER",
-    cancelBtn: "ANNULER",
-    configTitle: "CONFIGURATION API",
-    configDesc: "Entre ta clé API Groq pour activer l'analyse IA.",
-    configLabel: "CLÉ API GROQ (gsk_...)",
     hcUnlocked: "HC DÉBLOQUÉE",
     hcLocked: "HC DISPONIBLE",
     lowTrophies: "Peu joué",
-    aiPrompt: (name, tier, power, trophies, sps, gadgets, lang) =>
-      `Tu es un expert Brawl Stars. Analyse le brawler "${name}" pour un joueur niveau ${power} avec ${trophies} trophées, ${sps} star power(s) et ${gadgets} gadget(s). Tier ${tier} dans la méta actuelle.\n\nRéponds en français (sans markdown) :\n⚡ FORCES : (2-3 points forts)\n⚠️ FAIBLESSES : (1-2 faiblesses)\n🗺️ MEILLEURS MODES : (2-3 modes)\n👥 COMPO IDÉALE : (2 brawlers synergiques)\n🔧 UPGRADE EN PREMIER : (star power, gadget ou niveau)\n📈 VERDICT : (1 phrase synthèse)\n\nSois concis.`,
   },
   en: {
     tagline: "Smart Upgrade Advisor",
@@ -1933,29 +1811,18 @@ const TRANSLATIONS = {
     upgradeOrder: "UPGRADE ORDER",
     yourBrawlers: "YOUR BRAWLERS",
     metaApril: "CURRENT META",
-    aiAnalysis: "GROQ AI ANALYSIS",
-    aiLoading: "Analyzing...",
     errNoTag: "Please enter your player tag first!",
     errNotFound: "Player not found. Check your tag (e.g. #ABC123)",
     errApi: "API Error. Try again in a few seconds.",
     powerLevel: "Power", maxCost: "Cost to max", coins: "coins", pp: "PP",
     owned: "Owned ✓", notOwned: "Not owned", stars: "Star Powers", gadgets: "Gadgets",
-    clickForAI: "Click for AI analysis", score: "Score",
-    analyseBtn: "ANALYZE",
     sortBy: "SORT BY",
     sortTrophies: "Trophies", sortClass: "Class", sortRarity: "Rarity",
     sortPower: "Power", sortName: "Name",
     calcBtn: "CALCULATE WHAT I CAN MAX",
-    saveBtn: "SAVE",
-    cancelBtn: "CANCEL",
-    configTitle: "API CONFIGURATION",
-    configDesc: "Enter your Groq API key to enable AI analysis.",
-    configLabel: "GROQ API KEY (gsk_...)",
     hcUnlocked: "HC UNLOCKED",
     hcLocked: "HC AVAILABLE",
     lowTrophies: "Rarely played",
-    aiPrompt: (name, tier, power, trophies, sps, gadgets, lang) =>
-      `You are a Brawl Stars expert. Analyze brawler "${name}" at power ${power} with ${trophies} trophies, ${sps} star power(s) and ${gadgets} gadget(s). Tier ${tier} in the current meta.\n\nReply in English (no markdown):\n⚡ STRENGTHS: (2-3 points)\n⚠️ WEAKNESSES: (1-2 points)\n🗺️ BEST MODES: (2-3 modes)\n👥 IDEAL COMP: (2 synergistic brawlers)\n🔧 UPGRADE FIRST: (star power, gadget or level)\n📈 VERDICT: (1 sentence)\n\nBe concise.`,
   },
   es: {
     tagline: "Asesor inteligente de mejoras",
@@ -1967,27 +1834,17 @@ const TRANSLATIONS = {
     recentBattles: "PARTIDAS RECIENTES", recentWinRate: "TASA DE VICTORIA", bestMode: "MEJOR MODO",
     tabPriorities: "PRIORIDADES", tabBrawlers: "BRAWLERS", tabMeta: "META",
     upgradeOrder: "ORDEN DE MEJORA", yourBrawlers: "TUS BRAWLERS", metaApril: "META ACTUAL",
-    aiAnalysis: "ANÁLISIS GROQ AI", aiLoading: "Analizando...",
     errNoTag: "Ingresa tu tag primero!", errNotFound: "Jugador no encontrado.",
     errApi: "Error de API. Inténtalo de nuevo.",
     powerLevel: "Nivel de poder", maxCost: "Coste para max", coins: "monedas", pp: "PP",
     owned: "Poseído ✓", notOwned: "No poseído", stars: "Star Powers", gadgets: "Gadgets",
-    clickForAI: "Clic para análisis IA", score: "Puntuación",
-    analyseBtn: "ANALIZAR",
     sortBy: "ORDENAR POR",
     sortTrophies: "Trofeos", sortClass: "Clase", sortRarity: "Rareza",
     sortPower: "Nivel", sortName: "Nombre",
     calcBtn: "CALCULAR LO QUE PUEDO MAXEAR",
-    saveBtn: "GUARDAR",
-    cancelBtn: "CANCELAR",
-    configTitle: "CONFIGURACIÓN API",
-    configDesc: "Ingresa tu clave API Groq para activar el análisis IA.",
-    configLabel: "CLAVE API GROQ (gsk_...)",
     hcUnlocked: "HC DESBLOQUEADA",
     hcLocked: "HC DISPONIBLE",
     lowTrophies: "Poco jugado",
-    aiPrompt: (name, tier, power, trophies, sps, gadgets, lang) =>
-      `Eres experto en Brawl Stars. Analiza "${name}" nivel ${power} con ${trophies} trofeos, ${sps} star power(s) y ${gadgets} gadget(s). Tier ${tier} en la meta actual.\n\nResponde en español (sin markdown):\n⚡ FORTALEZAS:\n⚠️ DEBILIDADES:\n🗺️ MEJORES MODOS:\n👥 COMP IDEAL:\n🔧 MEJORAR PRIMERO:\n📈 VEREDICTO:\n\nSé conciso.`,
   }
 };
 
@@ -2115,7 +1972,7 @@ function getPlayerIconWithFallback(imgEl, iconId) {
 
 function getBrawlerRarity(name,id) {
   const c = lookupBrawler(name,id);
-  return (c && c.rarity) || 'rare';
+  return (c && c.rarity) || 'unknown';
 }
 
 const RARITY_LABELS = {
@@ -2124,7 +1981,7 @@ const RARITY_LABELS = {
   es:{'common':'INICIAL','rare':'RARO','super-rare':'SUPER RARO','epic':'ÉPICO','mythic':'MÍTICO','legendary':'LEGENDARIO','ultra-legendary':'ULTRA LEGENDARIO'}
 };
 function getRarityLabel(r) {
-  return (RARITY_LABELS[currentLang]||RARITY_LABELS.en)[r] || 'RARE';
+  return (RARITY_LABELS[currentLang]||RARITY_LABELS.en)[r] || (r==='unknown' ? 'UNKNOWN' : '—');
 }
 
 function getBrawlerTier(name,id) {
@@ -2187,7 +2044,7 @@ async function fetchPlayer() {
 
   try {
     const resources = getResources();
-    const hasBudgetInput = document.getElementById('resCoins').value.trim() !== '' || document.getElementById('resPP').value.trim() !== '';
+    const hasBudgetInput = hasCompleteResourceInput();
     const budgetQuery = hasBudgetInput ? `?coins=${encodeURIComponent(resources.coins)}&pp=${encodeURIComponent(resources.pp)}` : '';
     const res = await fetch(`${API_BASE}/api/meta-recommendations/${enc}${budgetQuery}`);
     if(res.status===404) {
@@ -2293,11 +2150,11 @@ function renderDashboard(data) {
     document.getElementById('insightBestMode').textContent = best ? best[0].replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase()) : '—';
     insights.style.display = 'grid';
   } else if (insights) insights.style.display = 'none';
+  document.getElementById('resourcePanel').style.display = 'block';
+  loadResources();
   renderPriorities(data.brawlers);
   renderBrawlers(data.brawlers);
   renderMeta(data.brawlers);
-  document.getElementById('resourcePanel').style.display = 'block';
-  loadResources();
   document.getElementById('dashboard').classList.add('highlight-in');
   document.getElementById('dashboard').scrollIntoView({behavior:'smooth'});
   // Affiche progression si dispo
@@ -2336,6 +2193,11 @@ function iconGad(owned) {
 
 function renderPriorities(brawlers) {
   const grid = document.getElementById('priorityGrid');
+  if(!hasCompleteResourceInput()){
+    document.getElementById('priorityCount').textContent='';
+    grid.innerHTML=`<div style="color:var(--text-muted);font-size:13px;padding:18px;font-family:Inter,sans-serif;border:1px dashed var(--border2);border-radius:10px;line-height:1.6">🔒 <strong style="color:var(--accent3)">${resourceGateMessage()}</strong></div>`;
+    return;
+  }
   const recos = (RECOS||[]).slice(0,25);
   document.getElementById('priorityCount').textContent = recos.length ? `${recos.length} brawlers` : '';
   if(!recos.length){
@@ -2367,7 +2229,7 @@ function renderPriorities(brawlers) {
             ${afText?`<span style="color:${afColor};font-size:10px;font-weight:700;margin-left:2px">${afText}</span>`:''}
           </span>`;
       }
-      action = `<button class="analyser-btn" onclick="openAnalyser(decodeB('${bData}'))">🤖 ANALYSER</button>`;
+      action = `<button class="analyser-btn" onclick="openAnalyser(decodeB('${bData}'))">⚡ SIMULER</button>`;
     } else {
       details = `<span>🔒 ${esc(t('notOwned'))}</span>`;
     }
@@ -2399,7 +2261,7 @@ function sortBrawlers(by) {
   if(playerData?.brawlers) renderBrawlers(playerData.brawlers);
 }
 
-const RARITY_ORDER = {'ultra-legendary':0,'legendary':1,'mythic':2,'epic':3,'super-rare':4,'rare':5,'common':6};
+const RARITY_ORDER = {'ultra-legendary':0,'legendary':1,'mythic':2,'epic':3,'super-rare':4,'rare':5,'common':6,'unknown':7};
 const TIER_ORDER = {S:0,A:1,B:2,C:3,D:4};
 
 function renderBrawlers(brawlers) {
@@ -2476,42 +2338,7 @@ function renderMeta(ownedBrawlers) {
     </div>`).join('');
 }
 
-async function openModal(brawler) {
-  if(typeof brawler==='string') brawler=JSON.parse(brawler);
-  currentBrawlerForModal = brawler;
-  const tier=getBrawlerTier(brawler.name,brawler.id), sps=brawler.starPowers?.length||0, gads=brawler.gadgets?.length||0;
-  document.getElementById('modalImg').src = getBrawlerImg(brawler.id);
-  document.getElementById('modalImg').onerror = function(){this.src=FALLBACK_IMG;};
-  document.getElementById('modalTitle').textContent = brawler.name;
-  document.getElementById('modalTier').textContent = `TIER ${tier}`;
-  document.getElementById('modalTier').className = `tier-badge tier-${tier}`;
-  document.getElementById('modalLevel').textContent = `PWR ${brawler.power}/11 · ${brawler.trophies.toLocaleString()} 🏆`;
-  const hcEl = document.getElementById('modalHC');
-  if(hcEl) hcEl.style.display = hasHypercharge(brawler)?'inline-flex':'none';
-  document.getElementById('aiResponse').innerHTML = `<div class="ai-loading"><div class="spinner" style="width:16px;height:16px;border-width:2px;margin:0;flex-shrink:0"></div><span>${t('aiLoading')}</span></div>`;
-  document.getElementById('modalOverlay').classList.add('open');
-  document.body.style.overflow = 'hidden';
-  const key = localStorage.getItem('groq_api_key')||'';
-  const prompt = TRANSLATIONS[currentLang].aiPrompt(brawler.name,tier,brawler.power,brawler.trophies,sps,gads,currentLang);
-  try {
-    const res = await fetch(API_BASE+'/api/ai',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},
-      body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:1000,messages:[{role:'user',content:prompt}]})
-    });
-    const data = await res.json();
-    if(data.error){document.getElementById('aiResponse').innerHTML=`<span style="color:#ff6b7a">❌ ${data.error.message}</span>`;return;}
-    document.getElementById('aiResponse').textContent = data.choices?.[0]?.message?.content||'—';
-  } catch(e) {
-    document.getElementById('aiResponse').textContent = `⚠️ IA indisponible. Tier ${tier} · PWR ${brawler.power}/11`;
-  }
-}
-
-function closeModal(e) {
-  if(e&&e.target!==document.getElementById('modalOverlay')) return;
-  document.getElementById('modalOverlay').classList.remove('open');
-  document.body.style.overflow='';
-}
+async function openModal(brawler) { openAnalyser(brawler); }
 
 function switchTab(tab) {
   document.querySelectorAll('.tab-btn').forEach((b,i)=>{b.classList.toggle('active',['priorities','brawlers','meta'][i]===tab);});
@@ -2522,25 +2349,6 @@ function showLoader(show){document.getElementById('loader').style.display=show?'
 function showStatus(msg,type){const el=document.getElementById('statusMsg');el.textContent=msg;el.className=`status-msg ${type}`;el.style.display='block';}
 function hideStatus(){document.getElementById('statusMsg').style.display='none';}
 
-function openConfig(){document.getElementById('claudeKeyInput').value=localStorage.getItem('groq_api_key')||'';document.getElementById('configStatus').className='config-status';document.getElementById('configOverlay').classList.add('open');}
-function closeConfig(){document.getElementById('configOverlay').classList.remove('open');}
-
-async function saveConfig() {
-  const key = document.getElementById('claudeKeyInput').value.trim();
-  const statusEl = document.getElementById('configStatus');
-  if(!key.startsWith('gsk_')){statusEl.textContent='❌ Clé invalide (doit commencer par gsk_)';statusEl.className='config-status err';return;}
-  statusEl.textContent='🔄 Test...';statusEl.className='config-status ok';
-  try {
-    const res = await fetch(API_BASE+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:5,messages:[{role:'user',content:'ok'}]})});
-    const data = await res.json();
-    if(data.error){statusEl.textContent=`❌ ${data.error.message}`;statusEl.className='config-status err';return;}
-    localStorage.setItem('groq_api_key',key);
-    statusEl.textContent='✅ Clé valide et sauvegardée !';statusEl.className='config-status ok';
-    const btn=document.getElementById('configBtn');if(btn){btn.classList.add('configured');btn.textContent='✅';}
-    setTimeout(closeConfig,1400);
-  } catch(e){statusEl.textContent='❌ Erreur réseau.';statusEl.className='config-status err';}
-}
-
 function toggleTutorial(){
   const body=document.getElementById('tutorialBody'),arrow=document.getElementById('tutorialArrow'),header=document.getElementById('tutorialHeader');
   const isOpen=body.classList.contains('open');
@@ -2548,6 +2356,16 @@ function toggleTutorial(){
 }
 
 function getResources(){return{coins:parseInt(document.getElementById('resCoins')?.value)||0,pp:parseInt(document.getElementById('resPP')?.value)||0,gems:parseInt(document.getElementById('resGems')?.value)||0,credits:parseInt(document.getElementById('resCredits')?.value)||0};}
+function hasCompleteResourceInput(){
+  const coins=document.getElementById('resCoins')?.value ?? '';
+  const pp=document.getElementById('resPP')?.value ?? '';
+  return String(coins).trim()!=='' && String(pp).trim()!=='';
+}
+function resourceGateMessage(){
+  if(currentLang==='en') return 'Enter your current Coins and Power Points above (0 is valid) to unlock upgrade recommendations.';
+  if(currentLang==='es') return 'Introduce tus monedas y puntos de fuerza actuales arriba (0 también es válido) para desbloquear las recomendaciones.';
+  return 'Renseigne tes pièces et tes Power Points ci-dessus (0 est accepté) pour débloquer les recommandations d’upgrade.';
+}
 
 function updateResourceSummary() {
   const r = getResources();
@@ -2570,26 +2388,31 @@ let resourceRefreshTimer = null;
 function saveResources(){
   localStorage.setItem('user_resources', JSON.stringify(getResources()));
   updateResourceSummary();
-  if(playerData) {
+  if(!playerData) return;
+  if(!hasCompleteResourceInput()){
+    RECOS=[];
     renderPriorities(playerData.brawlers);
     clearTimeout(resourceRefreshTimer);
-    resourceRefreshTimer = setTimeout(async () => {
-      const resources = getResources();
-      const hasBudgetInput = document.getElementById('resCoins').value.trim() !== '' || document.getElementById('resPP').value.trim() !== '';
-      const query = hasBudgetInput ? `?coins=${encodeURIComponent(resources.coins)}&pp=${encodeURIComponent(resources.pp)}` : '';
-      try {
-        const response = await fetch(`${API_BASE}/api/meta-recommendations/${encodeURIComponent(playerData.tag)}${query}`);
-        if (!response.ok) return;
-        const payload = await response.json();
-        applyMeta(payload);
-        renderPriorities(playerData.brawlers);
-      } catch (_) { /* conserve le classement actuel si le rafraîchissement échoue */ }
-    }, 650);
+    return;
   }
+  renderPriorities(playerData.brawlers);
+  clearTimeout(resourceRefreshTimer);
+  resourceRefreshTimer = setTimeout(async () => {
+    const resources = getResources();
+    const query = `?coins=${encodeURIComponent(resources.coins)}&pp=${encodeURIComponent(resources.pp)}`;
+    try {
+      const response = await fetch(`${API_BASE}/api/meta-recommendations/${encodeURIComponent(playerData.tag)}${query}`);
+      if (!response.ok) return;
+      const payload = await response.json();
+      applyMeta(payload);
+      renderPriorities(playerData.brawlers);
+    } catch (_) { /* conserve le dernier résultat si le rafraîchissement échoue */ }
+  }, 650);
 }
 
 function loadResources(){
-  try{const r=JSON.parse(localStorage.getItem('user_resources')||'{}');
+  try{
+    const r=JSON.parse(localStorage.getItem('user_resources')||'{}');
     if(r.coins!==undefined)document.getElementById('resCoins').value=r.coins;
     if(r.pp!==undefined)document.getElementById('resPP').value=r.pp;
     if(r.gems!==undefined)document.getElementById('resGems').value=r.gems;
@@ -2600,7 +2423,7 @@ function loadResources(){
 
 function getAffordStatus(b){
   const r=getResources();
-  if(r.coins===0&&r.pp===0) return null;
+  if(!hasCompleteResourceInput()) return null;
   const c=getCostToMax(b.power);
   if(r.coins>=c.coins&&r.pp>=c.pp) return 'ok';
   if(r.coins>=c.coins*0.5||r.pp>=c.pp*0.5) return 'warn';
@@ -2612,6 +2435,13 @@ function calcMultiUpgrade(){
     const el=document.getElementById('calcResult');
     el.innerHTML='<span style="color:var(--text-muted)">⚠️ Charge un profil en premier.</span>';
     el.classList.add('show'); return;
+  }
+  if(!hasCompleteResourceInput()){
+    const el=document.getElementById('calcResult');
+    el.textContent=resourceGateMessage();
+    el.classList.add('show');
+    document.getElementById('resourcePanel')?.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
   }
   saveResources();
   const {coins,pp}=getResources();
@@ -2647,68 +2477,27 @@ let currentAnalyserBrawler = null;
 async function openAnalyser(brawler) {
   if (!brawler) return;
   if (typeof brawler === 'string') brawler = JSON.parse(brawler);
+  if (!hasCompleteResourceInput()) {
+    showStatus(resourceGateMessage(), 'error');
+    document.getElementById('resourcePanel')?.scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
   currentAnalyserBrawler = brawler;
-
   const tier = getBrawlerTier(brawler.name,brawler.id);
-  const sps = brawler.starPowers?.length || 0;
-  const gads = brawler.gadgets?.length || 0;
   const hc = hasHypercharge(brawler);
-
-  // Populate analyser modal header
   document.getElementById('anlImg').src = getBrawlerImg(brawler.id);
   document.getElementById('anlImg').onerror = function(){ this.src=FALLBACK_IMG; };
   document.getElementById('anlName').textContent = brawler.name;
-  document.getElementById('anlSub').textContent = `PWR ${brawler.power}/11 · Tier ${tier} · ${brawler.trophies.toLocaleString()} 🏆`;
-  document.getElementById('anlTier').textContent = `TIER ${tier}`;
+  document.getElementById('anlSub').textContent = `PWR ${brawler.power}/11 · Tier ${tier} · ${(brawler.trophies||0).toLocaleString()} 🏆`;
+  document.getElementById('anlTier').textContent = `TIER ${tier}${hc ? ' ⚡HC' : ''}`;
   document.getElementById('anlTier').className = `tier-badge tier-${tier}`;
-  if(hc) document.getElementById('anlTier').textContent += ' ⚡HC';
-
-  // Reset sections
-  document.getElementById('anlAiText').innerHTML = '<div class="ai-loading"><div class="spinner" style="width:16px;height:16px;border-width:2px;margin:0;flex-shrink:0"></div><span>Analyse IA en cours...</span></div>';
-  document.getElementById('anlSimResult').style.display = 'none';
-
-  // Pre-fill resources from saved
   const r = getResources();
-  document.getElementById('anlCoins').value = r.coins || '';
-  document.getElementById('anlPP').value = r.pp || '';
-
-  // Open modal
+  document.getElementById('anlCoins').value = r.coins;
+  document.getElementById('anlPP').value = r.pp;
+  document.getElementById('anlSimResult').style.display = 'none';
   document.getElementById('anlOverlay').classList.add('open');
   document.body.style.overflow = 'hidden';
-
-  // Render unlock selector
   renderUnlockSelector(brawler);
-
-  // Launch AI analysis
-  const key = localStorage.getItem('groq_api_key') ||'';
-  const prompt = `Tu es un expert Brawl Stars. Analyse le brawler "${brawler.name}" (niveau ${brawler.power}/11, ${brawler.trophies} trophées, ${sps} star power(s), ${gads} gadget(s), Tier ${tier} méta actuelle${hc ? ', Hypercharge disponible' : ''}).
-
-Réponds en français (sans markdown) :
-⚡ FORCES : (2-3 points forts)
-⚠️ FAIBLESSES : (1-2 faiblesses)
-🗺️ MEILLEURS MODES : (2-3 modes optimaux)
-👥 COMPO IDÉALE : (2 brawlers synergiques)
-🔧 BUILD OPTIMAL : (star power + gadget prioritaires)${hc ? '\n⚡ HYPERCHARGE : (conseil HC)' : ''}
-📈 VERDICT : (1 phrase percutante)
-
-Sois concis et expert.`;
-
-  try {
-    const res = await fetch(API_BASE+'/api/ai', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
-      body: JSON.stringify({ model: 'llama-3.3-70b-versatile', max_tokens: 900, messages: [{ role: 'user', content: prompt }] })
-    });
-    const data = await res.json();
-    if (data.error) {
-      document.getElementById('anlAiText').innerHTML = `<span style="color:#ff6b7a">❌ ${data.error.message}</span>`;
-    } else {
-      document.getElementById('anlAiText').textContent = data.choices?.[0]?.message?.content || '—';
-    }
-  } catch(e) {
-    document.getElementById('anlAiText').textContent = `⚠️ IA indisponible. Tier ${tier} · PWR ${brawler.power}/11`;
-  }
-  // Auto-run simulation
   runAnlSimulation();
 }
 
@@ -3099,6 +2888,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 
 // INIT — anglais par défaut
+try { localStorage.removeItem(['g','r','o','q'].join('')+'_api_key'); } catch(e) {}
 setLang(localStorage.getItem('brawlscops_lang') || currentLang);
 renderTagChips();
 
@@ -3145,13 +2935,13 @@ if(lastTag) document.getElementById('tagInput').value = lastTag;
 })();
 
 function loadSavedTag(){const t=localStorage.getItem('saved_tag');if(t){document.getElementById('tagInput').value=t;}}
-if(localStorage.getItem('groq_api_key')){const btn=document.getElementById('configBtn');if(btn){btn.classList.add('configured');btn.textContent='✅';}}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal({target:document.getElementById('modalOverlay')});closeConfig();}});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('anlOverlay')?.classList.remove('open');document.getElementById('simOverlay')?.classList.remove('open');document.body.style.overflow='';}});
 document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems','resCredits'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',saveResources);});loadResources();});
 </script>
 
 <!-- ══════════════════════════════════════
-     ANALYSER MODAL — IA + Simulation
+     ANALYSEUR — Simulation et progression
 ══════════════════════════════════════ -->
 <div class="anl-overlay" id="anlOverlay" onclick="closeAnl(event)">
   <div class="anl-modal">
@@ -3168,23 +2958,15 @@ document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems',
     </div>
     <div class="anl-body">
 
-      <!-- AI Section -->
-      <div class="anl-section-title">
-        <span style="color:#ff5733">●</span> GROQ AI — llama-3.3-70b
-      </div>
-      <div class="anl-ai-text" id="anlAiText">
-        <div class="ai-loading"><div class="spinner" style="width:16px;height:16px;border-width:2px;margin:0;flex-shrink:0"></div><span>Analyse en cours...</span></div>
-      </div>
-
       <!-- Simulation Section -->
       <div class="anl-section-title" style="margin-top:20px">⚡ BUDGET D'UPGRADE</div>
       <div class="anl-res-row">
         <div class="anl-res-item">
-          <span class="anl-res-emoji"><img src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FCoins.png" onerror="this.outerHTML='🪙'" style="width:20px;height:20px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="coins"></span>
+          <span class="anl-res-emoji"><img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w" onerror="this.outerHTML='🪙'" style="width:20px;height:20px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="coins"></span>
           <input type="number" class="anl-res-input" id="anlCoins" placeholder="Pièces" min="0">
         </div>
         <div class="anl-res-item">
-          <span class="anl-res-emoji"><img src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FPowerPoints.png" onerror="this.outerHTML='🔵'" style="width:20px;height:20px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="pp"></span>
+          <span class="anl-res-emoji"><img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTU0LCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2MjQxIn0:supercell:8-ZWRxMziAJqycxYnJDeqPu7XHKhDegW_nxMdAfXjUA" onerror="this.outerHTML='🔵'" style="width:20px;height:20px;object-fit:contain" crossorigin="anonymous" loading="lazy" alt="pp"></span>
           <input type="number" class="anl-res-input" id="anlPP" placeholder="Power Points" min="0">
         </div>
       </div>
@@ -3226,7 +3008,7 @@ document.addEventListener('DOMContentLoaded',()=>{['resCoins','resPP','resGems',
           <input type="number" class="sim-res-input" id="simCoins" placeholder="Pièces" min="0">
         </div>
         <div class="sim-res-item">
-          <span class="sim-res-label"><img src="https://brawlscops-vb8q.onrender.com/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fgeneral%2FPowerPoints.png" onerror="this.outerHTML='🔵'" style="width:18px;height:18px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="pp"></span>
+          <span class="sim-res-label"><img src="https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTU0LCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2MjQxIn0:supercell:8-ZWRxMziAJqycxYnJDeqPu7XHKhDegW_nxMdAfXjUA" onerror="this.outerHTML='🔵'" style="width:18px;height:18px;object-fit:contain;vertical-align:middle" crossorigin="anonymous" loading="lazy" alt="pp"></span>
           <input type="number" class="sim-res-input" id="simPP" placeholder="Power Points" min="0">
         </div>
       </div>
