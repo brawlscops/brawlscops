@@ -130,7 +130,7 @@ function catalogFromPlayer(player) {
 const TIER_VALUE = { S: 0.9, A: 0.7, B: 0.5, C: 0.3, D: 0.1 };
 const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const readJson = (file, fb) => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, file), 'utf8')); } catch (_) { return fb; } };
-const SNAPSHOT = readJson('meta-snapshot.json', null);
+const SNAPSHOT = readJson('Meta snapshot', null);
 let metaCache = { at: 0, data: null, building: false };
 
 async function buildMeta() {
@@ -207,7 +207,6 @@ async function buildMeta() {
     setTimeout(buildMeta, 10 * 60 * 1000); // nouvel essai dans 10 min
   }
 }
-
 const tierFromScore = v => v >= 0.8 ? 'S' : v >= 0.6 ? 'A' : v >= 0.4 ? 'B' : v >= 0.2 ? 'C' : 'D';
 
 function computeMeta(catalog) {
@@ -423,4 +422,67 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  if (req
+  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+
+  const url = new URL(req.url, 'http://x');
+  const p = url.pathname.replace(/\/+$/, '') || '/';
+
+  try {
+    // IP publique (utile pour whitelister la clé Brawl Stars)
+    if (p === '/' && !url.searchParams.get('tag')) {
+      const r = await fetchJson('https://api.ipify.org?format=json');
+      return send(res, 200, r.json || { error: 'ip lookup failed' });
+    }
+
+    if (p === '/health') return send(res, 200, { ok: true, meta: metaPublicInfo() });
+
+    // Route principale : profil + méta + recommandations
+    const m = p.match(/^\/api\/meta-recommendations(?:\/(.+))?$/);
+    if (m) {
+      const tag = normalizeTag(m[1] ? decodeURIComponent(m[1]) : url.searchParams.get('tag'));
+      if (!tag) return send(res, 400, { error: 'Invalid or missing tag' });
+      return send(res, 200, await buildPayload(tag));
+    }
+
+    if (p === '/api/meta') {
+      const catalog = await getCatalog();
+      const { tierById, tiers } = getTiers(catalog);
+      if (!metaCache.data && !metaCache.building) buildMeta();
+      return send(res, 200, { tiers, tierById, metaScore: getTiers(catalog).metaScore, meta: metaPublicInfo(),
+        catalog: Object.fromEntries(Object.values(catalog).map(c => [c.id, { name: c.name, rarity: c.rarity, className: c.className }])) });
+    }
+
+    // Legacy : profil brut
+    if (p === '/player' || p === '/') {
+      const tag = normalizeTag(url.searchParams.get('tag'));
+      if (!tag) return send(res, 400, { error: 'Missing or invalid tag' });
+      const r = await bsGet('/players/' + encodeURIComponent(tag));
+      res.writeHead(r.status, { 'Content-Type': 'application/json; charset=utf-8' });
+      return res.end(r.text);
+    }
+
+    if (p === '/version') {
+      try {
+        const data = fs.readFileSync(path.join(__dirname, 'version.json'), 'utf8');
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache' });
+        return res.end(data);
+      } catch (_) { return send(res, 404, { error: 'version.json not found' }); }
+    }
+
+    if (p === '/img') return proxyImage(req, res, url.searchParams.get('url'));
+
+    if (p === '/api/ai' && req.method === 'POST') return handleAI(req, res);
+
+    send(res, 404, { error: 'Not found' });
+  } catch (e) {
+    console.error('[error]', req.url, e.message);
+    if (!res.headersSent) send(res, e.status || 500, { error: e.message });
+    else res.end();
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+  setTimeout(buildMeta, 2000);                 // calcul initial de la méta
+  setInterval(buildMeta, META_TTL).unref();    // puis toutes les 6 h
+});
