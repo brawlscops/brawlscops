@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-28",
+  "description": "Référentiel dédié des raretés BrawlScops. Le catalogue complet est synchronisé depuis BrawlAPI ; brawlers permet des corrections par ID. Ne jamais inventer une rareté : inconnu = unknown.",
+  "source": "https://api.brawlapi.com/v1/brawlers",
+  "aliases": {
+    "starting brawler": "common",
+    "trophy road": "common",
+    "common": "common",
+    "rare": "rare",
+    "super rare": "super-rare",
+    "super-rare": "super-rare",
+    "epic": "epic",
+    "mythic": "mythic",
+    "legendary": "legendary",
+    "ultra legendary": "ultra-legendary",
+    "ultra-legendary": "ultra-legendary"
+  },
+  "brawlers": {}
+}
