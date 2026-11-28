@@ -5,7 +5,7 @@ on:
   schedule:
     - cron: "23 4 * * 1"
   push:
-    branches: [main]
+    branches: ['**']
     paths:
       - ".github/workflows/sync-brawl-assets.yml"
       - "scripts/sync-brawl-assets.sh"
@@ -24,7 +24,7 @@ jobs:
       - name: Checkout BrawlScops
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
           fetch-depth: 1
 
       - name: Install sync dependencies
@@ -40,7 +40,7 @@ jobs:
           if git status --short | grep -q .; then
             git add images
             git commit -m "chore(assets): sync local Brawl Stars image library"
-            git push origin main
+            git push origin HEAD:${GITHUB_REF_NAME}
           else
             echo "Image library is already up to date."
           fi
