@@ -47,4 +47,15 @@ fi
 # commit invalid HTML files as images. Currency icons remain a separate task
 # until stable official asset URLs are available.
 
+# Power Points icon from the public Overwolf Brawl Stars asset repository.
+# The other currency icons are not present in the Brawlify CDN or this source.
+mkdir -p "$DEST/resources"
+curl --fail --location --silent --show-error --retry 3 \
+  'https://raw.githubusercontent.com/overwolfmobile/brawl-stars-assets/master/assets/game-icons/power_points.png' \
+  -o "$DEST/resources/power_points.png"
+if ! file --brief --mime-type "$DEST/resources/power_points.png" | grep -q '^image/'; then
+  echo "Power Points download is not an image" >&2
+  exit 1
+fi
+
 echo "Brawlify asset catalogue sync completed."
