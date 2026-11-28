@@ -2003,8 +2003,8 @@ const API_BASE = (typeof window.BRAWLSCOPS_API==='string') ? window.BRAWLSCOPS_A
   : (/(^|\.)onrender\.com$/.test(location.hostname) || ['localhost','127.0.0.1'].includes(location.hostname)) ? ''
   : 'https://brawlscops-vb8q.onrender.com';
 const BRAWLIFY_PROXY = API_BASE + '/img?url=';
-const FALLBACK_IMG = API_BASE + '/img?url=' + encodeURIComponent('https://cdn.brawlify.com/brawlers/borders/16000000.png');
-function getBrawlerImg(id) { return BRAWLIFY_PROXY + encodeURIComponent(`https://cdn.brawlify.com/brawlers/borderless/${id}.png`); }
+const FALLBACK_IMG = 'images/brawlers/borders/16000000.png';
+function getBrawlerImg(id) { return `images/brawlers/borderless/${id}.png`; }
 function getPlayerIconWithFallback(imgEl, iconId) {
   const urls = [
     `${API_BASE}/img?url=https%3A%2F%2Fcdn.brawlify.com%2Fprofile-icons%2Fregular%2F${iconId}.png`,
@@ -2215,13 +2215,8 @@ function renderDashboard(data) {
 //  ICON HELPER — official images only (no emoji fallback)
 // ══════════════════════════════════════
 const ICON_URL = {
-  coins:       'https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTUxLCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2NTI3In0:supercell:u7LHl-oUdfOS6pFG0MaPrHfjQ1E-QUwnYVXunEae6_w',
-  pp:          'https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6MTAwMTU0LCJzY29wZSI6ImFzc2V0OnZpZXciLCJ0aW1lc3RhbXAiOiIxNzc2NDE2MjQxIn0:supercell:8-ZWRxMziAJqycxYnJDeqPu7XHKhDegW_nxMdAfXjUA',
-  sp:          'https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6NDgxOTIsInNjb3BlIjoiYXNzZXQ6dmlldyIsInRpbWVzdGFtcCI6IjE3NzY0MTYzNjIifQ:supercell:pEW2dRV1nUGWYV0EdMMljCPNMZrVcUp3wYOqM8LLCtk',
-  gadget:      'https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6NDgzMDEsInNjb3BlIjoiYXNzZXQ6dmlldyIsInRpbWVzdGFtcCI6IjE3NzY0MTYzOTQifQ:supercell:LFZ11fAblv13-OU7LIhMn4cEIeMmz0PkvU3BHVwJkJo',
-  gem:         'https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6NDc5MDksInNjb3BlIjoiYXNzZXQ6dmlldyIsInRpbWVzdGFtcCI6IjE3NzY0MTY0MjMifQ:supercell:mVCPJiBWs01xIO3JOkUb2YCEHln9wvtzgioDjfcokeg',
-  credits:     'https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6NDg4MjksInNjb3BlIjoiYXNzZXQ6dmlldyIsInRpbWVzdGFtcCI6IjE3NzY0MTY0NTMifQ:supercell:kNSB11vnuQMxq4Kvf5t7vPUx1-d33bMNhGzfRt00IvY',
-  hypercharge: 'https://fankit.supercell.com/d/YvtsWV4pUQVm/game-assets/show/eyJpZCI6NjI5NzQsInNjb3BlIjoiYXNzZXQ6dmlldyIsInRpbWVzdGFtcCI6IjE3NzY0MTY0OTkifQ:supercell:n6WKPRbwwD1RyYe-bISNmrLrwXprMgMeS2sC3j8F3ZI',
+  coins: '', pp: 'images/resources/power_points.png',
+  sp: '', gadget: '', gem: '', credits: '', hypercharge: '',
 };
 function icon(type, size='20px', style='') {
   const url = ICON_URL[type];
@@ -2370,7 +2365,7 @@ function renderMeta(ownedBrawlers) {
           const isOwned = owned.has(name);
           const bObj = isOwned ? (ownedBrawlers||[]).find(b=>b.name.toUpperCase()===name) : null;
           return `<div class="meta-brawler-chip ${isOwned?'owned':''}" ${bObj?`onclick="openModal(${JSON.stringify(bObj).replace(/"/g,'&quot;')})"`:''}>
-            <img class="meta-chip-img" crossorigin="anonymous" src="${BRAWLIFY_PROXY + encodeURIComponent(`https://cdn.brawlify.com/brawlers/borderless/${(CATALOG_BY_NAME[norm(name)]?.id||bObj?.id||16000000)}.png`)}" alt="${name}" onerror="this.style.display='none'">
+            <img class="meta-chip-img" crossorigin="anonymous" src="images/brawlers/borderless/${(CATALOG_BY_NAME[norm(name)]?.id||bObj?.id||16000000)}.png" alt="${name}" onerror="this.style.display='none'">
             <span class="meta-chip-name">${name}</span>
             ${isOwned?'<span style="font-size:10px;color:var(--accent)">✓</span>':''}
           </div>`;
